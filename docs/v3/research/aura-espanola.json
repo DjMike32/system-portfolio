@@ -1,0 +1,269 @@
+{
+  "id": "aura-espanola",
+  "name": "Aura Española (tienda + admin)",
+  "paths": [
+    "/home/djmike/projects/aura-espanola/tienda",
+    "/home/djmike/projects/aura-espanola/admin",
+    "/home/djmike/projects/aura-espanola/CLAUDE.md"
+  ],
+  "kind": "ecommerce",
+  "status": "live",
+  "oneLinerEs": "Tienda en línea en producción para una marca de cosmética natural, calzado, fragancias, accesorios y joyería que vende en Honduras, con backoffice propio y seguridad aplicada en la base de datos (RLS, triggers y RPC con token).",
+  "oneLinerEn": "Production e-commerce store for a natural-cosmetics, footwear, fragrance, accessories and jewelry brand selling in Honduras, with its own back office and security enforced in the database (RLS, triggers and a token-gated RPC).",
+  "problemEs": "Una marca pequeña que vende en Honduras necesitaba vender en línea sin pasarela de pago con tarjeta: el pago es contra entrega o por transferencia confirmada por WhatsApp, los precios van en lempiras con ISV del 15 % incluido y los envíos salen por Boxful. Hacía falta un catálogo que la dueña pudiera actualizar sin volver a desplegar, seguimiento de pedidos para el cliente sin crear cuenta, facturas numeradas y un control de stock que no se descuadre al cancelar pedidos.",
+  "problemEn": "A small brand selling in Honduras needed to sell online without a card payment gateway: customers pay cash on delivery or by bank transfer confirmed over WhatsApp, prices are in lempiras with 15% sales tax (ISV) included, and orders ship through Boxful. It needed a catalog the owner can update without redeploying, order tracking for customers without accounts, numbered invoices, and stock control that stays correct when orders are cancelled.",
+  "builtEs": [
+    "Tienda Astro 5 + islas Vue 3 con 14 archivos de página: portada, catálogo con filtros por categoría (/tienda?categoria=...), ficha de producto generada estáticamente (/producto/[slug]), checkout, /pedido, /factura, favoritos, guía de tallas, envíos y devoluciones, privacidad, términos, guía de estilos, 404 y sitemap.xml dinámico (tienda/src/pages)",
+    "Carrito, favoritos con enlace para compartir, vistos recientemente, quiz «Encuentra tu ritual» y barra de pestañas móvil (tienda/src/components)",
+    "Checkout sin tarjeta: pago contra entrega o transferencia, envío estándar/express, envío gratis por umbral, códigos promocionales y validación de formulario (tienda/src/lib/orders.js)",
+    "Seguimiento de pedido en vivo y factura imprimible con desglose del ISV 15 % incluido, ambos accesibles solo con un enlace secreto con token (tienda/src/components/InvoiceView.vue, OrderConfirmation.vue)",
+    "Integración con WhatsApp: pedir el carrito por WhatsApp, preguntar por un producto y confirmar pagos con mensajes prellenados (tienda/src/lib/contact.js)",
+    "SEO: JSON-LD de producto y del sitio, sitemap, robots.txt, manifest PWA y transiciones de página con ClientRouter de Astro (tienda/src/layouts/Layout.astro, src/pages/producto/[slug].astro)",
+    "Movimiento propio: aparición al hacer scroll con IntersectionObserver, parallax sutil solo con puntero fino, barra de progreso de lectura, todo desactivado con prefers-reduced-motion (tienda/src/lib/reveal.js)",
+    "Ilustraciones SVG de producto generadas por código con paletas de la marca como respaldo cuando no hay foto (tienda/src/lib/visuals.js)",
+    "Analítica propia sin terceros ni cookies, solo con consentimiento, expuesta en dataLayer (tienda/src/lib/analytics.js, ConsentBanner.vue)",
+    "Backoffice Vue 3 + Vite con login de Supabase Auth y vistas de panel, productos (con variantes), categorías, pedidos y reseñas, más cambio de contraseña que verifica la actual (admin/src/views, admin/src/lib/auth.js)",
+    "Gestión de pedidos en el admin con máquina de estados (NEXT_STATUSES), número de guía Boxful con enlace de seguimiento e historial de estados desde order_events (admin/src/lib/api.js), más mensajes de WhatsApp según el estado del pedido (admin/src/views/OrdersView.vue)",
+    "Pipeline de imágenes en el navegador: valida tipo, tamaño (máx. 8 MB) y lado mínimo (600 px), genera variantes WebP de 1600 px y 480 px y las sube al bucket product-images de Supabase Storage (admin/src/lib/storage.js)",
+    "Modo demo en ambas apps: sin credenciales, la tienda usa un catálogo local y el admin persiste en localStorage (tienda/src/data/mock-catalog.js, admin/src/lib/api.js)",
+    "Script de importación del catálogo de joyería: convierte fotos a WebP con ImageMagick y genera el SQL de importación (aura-espanola/assets/catalogo-joyeria/build_import.py)"
+  ],
+  "builtEn": [
+    "Astro 5 store with Vue 3 islands and 14 page files: home, catalog with category filters (/tienda?categoria=...), statically generated product pages (/producto/[slug]), checkout, /pedido, /factura, favorites, size guide, shipping and returns, privacy, terms, style guide, 404 and a dynamic sitemap.xml (tienda/src/pages)",
+    "Cart, shareable wishlist, recently viewed, a 'find your ritual' quiz and a mobile tab bar (tienda/src/components)",
+    "Card-free checkout: cash on delivery or bank transfer, standard/express shipping, free-shipping threshold, promo codes and form validation (tienda/src/lib/orders.js)",
+    "Live order tracking and a printable invoice with the included 15% ISV broken out, both reachable only through a secret token link (tienda/src/components/InvoiceView.vue, OrderConfirmation.vue)",
+    "WhatsApp integration: send the cart as an order, ask about a product and confirm payments with prefilled messages (tienda/src/lib/contact.js)",
+    "SEO: product and site JSON-LD, sitemap, robots.txt, PWA manifest and page transitions via Astro's ClientRouter (tienda/src/layouts/Layout.astro, src/pages/producto/[slug].astro)",
+    "Custom motion layer: IntersectionObserver scroll reveals, subtle parallax only on fine pointers, reading progress bar, all disabled under prefers-reduced-motion (tienda/src/lib/reveal.js)",
+    "Code-generated SVG product illustrations in brand palettes as a fallback when there is no photo (tienda/src/lib/visuals.js)",
+    "First-party, cookie-free, consent-gated analytics exposed through dataLayer (tienda/src/lib/analytics.js, ConsentBanner.vue)",
+    "Vue 3 + Vite back office with Supabase Auth login and dashboard, products (with variants), categories, orders and reviews views, plus a password change that re-verifies the current password (admin/src/views, admin/src/lib/auth.js)",
+    "Admin order management with a state machine (NEXT_STATUSES), Boxful tracking numbers with tracking links and status history from order_events (admin/src/lib/api.js), plus status-aware WhatsApp messages (admin/src/views/OrdersView.vue)",
+    "In-browser image pipeline: validates type, size (8 MB max) and minimum side (600 px), produces 1600 px and 480 px WebP variants and uploads them to the Supabase Storage bucket product-images (admin/src/lib/storage.js)",
+    "Demo mode in both apps: without credentials the store uses a local catalog and the admin persists to localStorage (tienda/src/data/mock-catalog.js, admin/src/lib/api.js)",
+    "Jewelry catalog import script: converts photos to WebP with ImageMagick and generates the import SQL (aura-espanola/assets/catalogo-joyeria/build_import.py)"
+  ],
+  "hardPartsEs": [
+    "Seguridad en la base de datos, no en el cliente: 9 tablas con RLS, 18 políticas, REVOKE ALL y GRANT mínimo por rol; anon solo puede leer catálogo y reseñas e INSERTAR pedidos, reseñas, suscripciones y avisos de stock, sin SELECT sobre pedidos; is_admin() valida contra una lista blanca public.admins en vez de confiar solo en auth.uid() (tienda/supabase/schema.sql)",
+    "Lectura de pedidos sin cuenta: anon no tiene SELECT sobre orders; el cliente consulta su pedido con la RPC SECURITY DEFINER order_access(token UUID), que devuelve una lista explícita de campos y deja fuera los internos como stock_deducted (tienda/supabase/schema.sql, tienda/src/lib/orders.js)",
+    "Trigger de guardia en INSERT: fuerza status='pendiente' y borra factura, guía, estado de Boxful, stock descontado y fechas que un cliente malicioso pudiera precargar (orders_guard_insert en tienda/supabase/schema.sql)",
+    "Stock idempotente con bloqueo de fila: se descuenta una sola vez al pasar a 'pagado' (bandera stock_deducted, SELECT ... FOR UPDATE), y al cancelar solo se repone si el paquete no salió o si Boxful reporta devolución (código 9), para evitar sobreventa (orders_before_update y apply_stock_delta en tienda/supabase/schema.sql)",
+    "Facturación en la base: número FC-##### emitido una sola vez desde una secuencia protegida (invoice_seq con REVOKE), más auditoría de cada cambio de estado en order_events vía trigger (tienda/supabase/schema.sql)",
+    "Esquema versionado tras el hecho: el esquema vivía solo en Supabase; se reconstruyó un schema.sql idempotente verificado contra la base viva (9 tablas, 111 columnas) y se corrigieron dos divergencias (moneda por defecto EUR→HNL y CHECK de type duplicado) (tienda/supabase/README.md)",
+    "Build a prueba de fallos: el deploy del 2026-11-23 publicó el catálogo demo porque el proyecto Supabase estaba pausado por inactividad; el fix hace que el build de producción SSR aborte en lugar de publicar datos falsos, y Vercel mantiene el último deploy bueno (commit cf3d0bf, tienda/src/lib/supabase.js)",
+    "Catálogo estático que igual se actualiza sin redeploy: las páginas se generan en build, y las grillas con prop sync se refrescan desde Supabase al montar (commit ca4575e, tienda/src/components/ProductGrid.vue)",
+    "36 tests unitarios con Vitest + happy-dom sobre carrito, catálogo, pedidos, contacto, formato y visuales (tienda/src/lib/*.test.js)"
+  ],
+  "hardPartsEn": [
+    "Security enforced in the database, not the client: 9 tables with RLS, 18 policies, REVOKE ALL plus minimal per-role GRANTs; anon can only read the catalog and reviews and INSERT orders, reviews, newsletter sign-ups and stock alerts, with no SELECT on orders; is_admin() checks an allowlist table (public.admins) instead of trusting auth.uid() alone (tienda/supabase/schema.sql)",
+    "Account-free order lookup: anon has no SELECT on orders; customers read their order through the SECURITY DEFINER RPC order_access(token UUID), which returns an explicit list of fields and leaves out internal ones such as stock_deducted (tienda/supabase/schema.sql, tienda/src/lib/orders.js)",
+    "INSERT guard trigger: forces status='pendiente' and clears invoice, tracking, Boxful status, stock-deducted flag and dates a malicious client could prefill (orders_guard_insert in tienda/supabase/schema.sql)",
+    "Idempotent stock with row locks: stock is deducted exactly once on the move to 'pagado' (stock_deducted flag, SELECT ... FOR UPDATE), and a cancellation only restocks if the parcel never shipped or Boxful reports a return (code 9), to avoid overselling (orders_before_update and apply_stock_delta in tienda/supabase/schema.sql)",
+    "Invoicing in the database: FC-##### numbers issued exactly once from a locked-down sequence (invoice_seq with REVOKE), plus an audit row in order_events for every status change via trigger (tienda/supabase/schema.sql)",
+    "Schema versioned after the fact: the schema only lived in Supabase; an idempotent schema.sql was rebuilt and verified against the live database (9 tables, 111 columns), fixing two drifts along the way (EUR to HNL currency default, duplicate product type CHECK) (tienda/supabase/README.md)",
+    "Fail-safe builds: the 2026-11-23 deploy shipped the demo catalog because the Supabase project had been paused for inactivity; the fix makes the production SSR build abort instead of publishing fake data, so Vercel keeps the last good deploy (commit cf3d0bf, tienda/src/lib/supabase.js)",
+    "Static catalog that still updates without a redeploy: pages are generated at build time, and grids with the sync prop refresh from Supabase on mount (commit ca4575e, tienda/src/components/ProductGrid.vue)",
+    "36 Vitest + happy-dom unit tests covering cart, catalog, orders, contact links, formatting and visuals (tienda/src/lib/*.test.js)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "Tienda (storefront)",
+        "role": "Public store: static pages generated at build from Supabase, Vue islands for cart, checkout, wishlist, quiz, order tracking and invoice",
+        "tech": "Astro 5, Vue 3, @supabase/supabase-js, Vercel"
+      },
+      {
+        "name": "Admin (back office)",
+        "role": "Login-protected SPA to manage products, variants, categories, orders (state machine, Boxful tracking), reviews and image uploads",
+        "tech": "Vue 3, Vite 6, Supabase Auth, Supabase Storage, Vercel"
+      },
+      {
+        "name": "Supabase Postgres",
+        "role": "9 tables with RLS, triggers for order guard, idempotent stock, invoice numbering and event log; RPC order_access for token-gated reads",
+        "tech": "PostgreSQL, PL/pgSQL, RLS"
+      },
+      {
+        "name": "Supabase Storage",
+        "role": "Public bucket product-images with admin-only write policies",
+        "tech": "Supabase Storage"
+      },
+      {
+        "name": "WhatsApp deep links",
+        "role": "Order by WhatsApp, payment confirmation and support via prefilled wa.me messages",
+        "tech": "wa.me links"
+      },
+      {
+        "name": "Boxful",
+        "role": "Courier: tracking number and status stored on orders, tracking link shown to admin and customer",
+        "tech": "Tracking URLs + boxful_status columns"
+      },
+      {
+        "name": "Jewelry import script",
+        "role": "Converts catalog photos to WebP and generates import SQL",
+        "tech": "Python 3, ImageMagick"
+      }
+    ],
+    "services": [
+      "Supabase (Postgres, Auth, Storage)",
+      "Vercel (aura-espanola, aura-espanola-admin)",
+      "WhatsApp (wa.me links)",
+      "Boxful (tracking links)"
+    ],
+    "dataFlow": "At build time on Vercel, the Astro store reads products, variants and categories from Supabase with the public anon key and pre-renders every page (the production build aborts if Supabase fails, so demo data never ships); on the client, synced grids re-read the catalog. At checkout the browser INSERTs a guest order carrying a random UUID access token (the database fills one in if missing), and an INSERT trigger forces it to 'pendiente' and clears any prefilled internal fields; the customer then reads the order and invoice only through the order_access(token) RPC. The owner signs into the Vue admin with Supabase Auth (allowlisted in public.admins), moves orders through the status machine, and database triggers deduct or restock inventory once, issue the FC-##### invoice and log each change to order_events; product photos are resized to WebP in the browser and uploaded to Supabase Storage. Payment confirmation and support happen over WhatsApp links, and shipping is tracked with Boxful numbers."
+  },
+  "stack": [
+    "Astro 5",
+    "Vue 3",
+    "Vite 6",
+    "JavaScript (ES modules)",
+    "Supabase (Postgres, Auth, Storage, RLS, RPC)",
+    "PL/pgSQL",
+    "Vitest 2 + happy-dom",
+    "Fontsource (Cormorant Garamond, Jost)",
+    "Vercel",
+    "Python 3 + ImageMagick (import script)"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "23 (17 tienda + 6 admin)",
+      "evidence": "git log in /home/djmike/projects/aura-espanola/tienda and /admin"
+    },
+    {
+      "label": "First / last commit",
+      "value": "2026-11-13 / 2026-12-04",
+      "evidence": "git log (tienda da754a5 first, 2957ea1 last; admin last 1e02e8f on 2026-11-16)"
+    },
+    {
+      "label": "Unit tests",
+      "value": "36 tests in 6 test files",
+      "evidence": "tienda/src/lib/*.test.js (cart 6, catalog 9, contact 4, format 6, orders 8, visuals 3)"
+    },
+    {
+      "label": "Database tables",
+      "value": "9 tables, 111 columns",
+      "evidence": "tienda/supabase/schema.sql, tienda/supabase/README.md"
+    },
+    {
+      "label": "RLS policies",
+      "value": "18 table policies + 4 storage policies",
+      "evidence": "tienda/supabase/schema.sql (22 CREATE POLICY), tienda/supabase/README.md"
+    },
+    {
+      "label": "DB functions / triggers",
+      "value": "7 functions, 5 triggers",
+      "evidence": "tienda/supabase/schema.sql, tienda/supabase/README.md"
+    },
+    {
+      "label": "Migrations applied",
+      "value": "8",
+      "evidence": "migration history in tienda/supabase/schema.sql header and tienda/supabase/README.md"
+    },
+    {
+      "label": "Store routes",
+      "value": "14 page files (incl. dynamic product route and sitemap)",
+      "evidence": "tienda/src/pages"
+    },
+    {
+      "label": "Admin views",
+      "value": "5 views + login",
+      "evidence": "admin/src/views, admin/src/components/LoginView.vue"
+    },
+    {
+      "label": "LOC tienda",
+      "value": "~16.4k: Vue 8,307, Astro 3,777, JS 2,891 (incl. 688 mock data, 476 tests), CSS 809, SQL 571",
+      "evidence": "wc -l over tienda/src and tienda/supabase"
+    },
+    {
+      "label": "LOC admin",
+      "value": "~6.8k: Vue 3,171, JS 2,058 (incl. 688 mock data), CSS 1,525",
+      "evidence": "wc -l over admin/src"
+    },
+    {
+      "label": "Order states",
+      "value": "6 (pendiente, pagado, preparando, enviado, entregado, cancelado)",
+      "evidence": "orders.status CHECK in tienda/supabase/schema.sql; NEXT_STATUSES in admin/src/lib/api.js"
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/AuraEspanola",
+    "repoVisibility": "private",
+    "live": "https://aura-espanola.vercel.app",
+    "liveNeedsAuth": false
+  },
+  "visual": {
+    "brandColors": [
+      "#f6efe6",
+      "#eadbc8",
+      "#c9a98a",
+      "#8c6a4f",
+      "#3e2c23",
+      "#b89b5e",
+      "#a8573f",
+      "#6f7556",
+      "#fffdf9"
+    ],
+    "fonts": [
+      "Cormorant Garamond (serif, display)",
+      "Jost (sans, body)"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/aura-espanola/tienda/public/favicon.svg",
+      "/home/djmike/projects/aura-espanola/tienda/public/og-aura.svg",
+      "/home/djmike/projects/aura-espanola/tienda/src/components/BrandMark.vue"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/videos/exports/tours/aura-espanola.mp4",
+      "/home/djmike/projects/aura-espanola/tienda/public/og-aura.svg"
+    ],
+    "uiNotes": "Warm, editorial, quiet-luxury look: cream and sand backgrounds, espresso text, gold, terracotta and olive accents (CSS variables in tienda/src/styles/global.css), large Cormorant Garamond display headlines with italic emphasis (e.g. 'Tu estilo, tu esencia' on the hero, 'Lo que más se queda' for best sellers), Jost body text, 18-20 px rounded cards, soft brown-tinted shadows. Motion is scroll reveals with stagger, subtle pointer parallax and Astro page transitions. Missing product photos fall back to abstract SVG illustrations in the brand palette. Admin reuses the same palette in a lighter dashboard style. Media: aura-espanola.mp4 is a 1080x1920 vertical tour (43.5 s, h264) rendered 2026-11-16; og-aura.svg is a 1200x630 OG card."
+  },
+  "previewPlan": {
+    "strategy": "record-live-site",
+    "url": "https://aura-espanola.vercel.app",
+    "steps": [
+      "Open https://aura-espanola.vercel.app at 1440x900 and wait for the hero ('Tu estilo, tu esencia') reveal to finish",
+      "Scroll slowly through categories, 'Lo que más se queda' best sellers and new arrivals so the scroll reveals play",
+      "Go to /tienda?categoria=joyeria and pause on the jewelry grid",
+      "Click the first product card to show the Astro page transition and the product page with gallery and variant picker",
+      "Add to cart and open the cart drawer; stop before checkout (do not submit an order)",
+      "Trim to 10-15 s and export as a muted looping WebM/MP4; for a phone mockup, reuse the existing vertical tour /home/djmike/projects/videos/exports/tours/aura-espanola.mp4 (1080x1920, 43.5 s), trimmed"
+    ],
+    "notes": "Store is public, no login. The existing vertical tour (2026-11-16) predates the 2026-11-23/28 hero and jewelry changes, so a fresh recording is more current. Never record the admin with real orders, the /pedido or /factura pages of a real order, or the checkout with real details. If the admin must appear, use its demo mode (no Supabase credentials, localStorage data) on a local build."
+  },
+  "sensitive": [
+    "Admin app (Vercel project aura-espanola-admin) and its orders view: real customer names, phones, addresses and orders; requires login and must not be recorded with live data",
+    "/pedido and /factura links with access tokens: each token exposes one customer's order and personal details",
+    "Business WhatsApp number (PUBLIC_WHATSAPP_NUMBER) and the WhatsApp community invite link hardcoded in tienda/src/components/WhatsAppGroup.vue",
+    "Supabase project ref (written in CLAUDE.md and the tienda/supabase/schema.sql header) and contents of .env files (tienda/.env exists; not read)",
+    "Ownership of the Supabase project (INVENTARIO-PROYECTOS.md names the account it was transferred to): do not publish",
+    "Source photos and supplier catalog PDF in /home/djmike/projects/aura-espanola/assets",
+    "Playwright session logs and screenshots in /home/djmike/projects/aura-espanola/.playwright-mcp",
+    "tienda/docs/Aura-Espanola-Guia-del-producto.pdf: contents not reviewed; check before any public use",
+    "Source code: both GitHub repos are private (confirmed with gh repo view), so do not link them publicly unless made public"
+  ],
+  "connections": [
+    "Uses its own dedicated Supabase project 'AuraEspanola', shared between tienda and admin only (CLAUDE.md, /home/djmike/projects/INVENTARIO-PROYECTOS.md)",
+    "mixedgames: the live-catalog pattern (sync on mount, refresh button) was aligned with MixedGames (commit ca4575e message), but the projects share no code by rule (/home/djmike/projects/mixedgames/CLAUDE.md)",
+    "videos/studio-tours: a Remotion-based tour project produced the store's promo video (/home/djmike/projects/videos/exports/tours/aura-espanola.mp4, CLAUDE.md)",
+    "Five leftover Aura tables in the shared MixedGames Supabase project were removed on 2026-12-04 (INVENTARIO-PROYECTOS.md)"
+  ],
+  "portfolioScore": 7.5,
+  "scoreReason": "It is a real store in production for a real business (live URL, Honduran localization, WhatsApp, Boxful courier, ISV invoices), and its strongest work is backend and DevOps: RLS with least-privilege grants, an INSERT guard trigger, a token-gated SECURITY DEFINER RPC, idempotent stock with row locks, invoice numbering in the database, a schema rebuilt and checked against the live database, and a fail-safe build fixed after a real production incident. That reads well for full-stack and DevOps roles. Points off because the work spans only about three weeks, there are just 36 unit tests and no CI pipeline in either repo, the code is plain JavaScript rather than TypeScript, there are no end-to-end tests in the current repos, and both repos are private.",
+  "corrections": [
+    "Store routes: 15 -> 14 page files (13 top-level files in tienda/src/pages plus producto/[slug].astro; pages/api is empty); updated builtEs/builtEn and facts",
+    "Brand: 'Honduran brand' -> 'brand selling in Honduras'; the files show Honduras localization (lempiras, 504 WhatsApp), not where the brand is from. Product lines aligned with CLAUDE.md (natural cosmetics, footwear, fragrances, accessories) plus jewelry",
+    "anon privileges: anon can also SELECT reviews and INSERT reviews, newsletter_subscribers and stock_alerts (schema.sql GRANTs), not just INSERT orders and read the catalog; fixed in hardPartsEs/En",
+    "order_access: 'only the fields the screen needs' -> returns an explicit field list that leaves out internal columns such as stock_deducted",
+    "INSERT guard: added that it also clears Boxful status fields (schema.sql orders_guard_insert)",
+    "Status-aware WhatsApp messages in admin live in admin/src/views/OrdersView.vue, not admin/src/lib/api.js; evidence fixed",
+    "Fail-safe build incident: 'in November' -> the specific 2026-11-23 deploy, Supabase paused for inactivity (commit cf3d0bf body)",
+    "dataFlow: a trigger does not generate the access token; the order carries a UUID token (DB default / guard fills it if missing) and the trigger forces 'pendiente' and clears internal fields",
+    "mediaPaths: removed inline annotations so every entry is a bare existing path; moved video and OG details to uiNotes",
+    "mediaPaths: dropped tienda/docs/Aura-Espanola-Guia-del-producto.pdf because its contents could not be reviewed for public use; listed it under sensitive",
+    "uiNotes: removed the example headline 'Todo lo que te acompaña' (not found in the code); used 'Tu estilo, tu esencia' and 'Lo que más se queda' instead",
+    "sensitive: admin URL aura-espanola-admin.vercel.app replaced by the Vercel project name (domain not verified in files); added that the Supabase ref appears in CLAUDE.md and schema.sql, and that INVENTARIO-PROYECTOS.md names the project's owner account",
+    "connections: 'copied from MixedGames' -> 'aligned with MixedGames' (commit ca4575e wording); 'earlier versions of Aura tables' -> five leftover Aura tables in the shared MixedGames project"
+  ]
+}

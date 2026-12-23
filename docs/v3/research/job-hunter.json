@@ -1,0 +1,307 @@
+{
+  "id": "job-hunter",
+  "name": "Job Hunter",
+  "paths": [
+    "/home/djmike/projects/job-hunter"
+  ],
+  "kind": "automation",
+  "status": "active",
+  "oneLinerEs": "Buscador personal de empleo que recoge ofertas de 8 fuentes, las normaliza, elimina duplicados, las puntúa con un LLM (con respaldo heurístico) y envía solo las mejores a un bot de Telegram. Incluye además una PWA de estudio (Skill Map) que se genera a partir de esas mismas ofertas.",
+  "oneLinerEn": "A single-user job hunter that pulls offers from 8 sources, normalizes and deduplicates them, scores them with an LLM (with a heuristic fallback) and pushes only the best ones to a Telegram bot. It also ships a study PWA (Skill Map) built from that same job corpus.",
+  "problemEs": "Revisar portales de empleo a mano todos los días no escala. Job Hunter corre en segundo plano: descarga ofertas, descarta las que no cumplen criterios duros (modalidad, ubicación, salario, seniority, exclusiones) sin gastar llamadas al LLM, puntúa el resto de 0 a 100 contra el perfil del candidato y entrega por Telegram un digest diario de las que superan el umbral. Con el módulo Skill Map, los temas técnicos que el mercado pide y el perfil todavía no cubre se convierten en un mapa de dependencias, tarjetas, quiz y repaso espaciado (README.md, docs/DESIGN.md, docs/SKILLMAP_DESIGN.md).",
+  "problemEn": "Checking job boards by hand every day doesn't scale. Job Hunter runs in the background: it fetches offers and drops the ones that fail hard criteria (work mode, location, salary, seniority, exclusions) without spending any LLM calls. The rest get a 0-100 score against the candidate profile, and a daily Telegram digest delivers the ones above the threshold. The Skill Map module takes the technical topics the market asks for that the profile doesn't cover yet and turns them into a dependency map, flashcards, quizzes and spaced repetition (README.md, docs/DESIGN.md, docs/SKILLMAP_DESIGN.md).",
+  "builtEs": [
+    "8 adaptadores de ingesta independientes que devuelven RawJob: RSS, Greenhouse ATS, RemoteOK, Tecoloco (scraping HTML con selectolax), Get on Board, Himalayas, Jobicy y JSearch/RapidAPI. Si una fuente falla, las demás siguen (app/adapters/*.py, app/adapters/__init__.py, app/pipeline.py).",
+    "Normalizador que detecta modalidad, seniority, rango salarial y moneda, y tecnologías con un diccionario, y calcula la clave canónica slug(título)|slug(empresa)|slug(ubicación) (app/normalizer.py).",
+    "Deduplicación entre fuentes: coincidencia exacta por clave canónica y, si no la hay, similitud difusa de títulos de la misma empresa con rapidfuzz token_set_ratio (umbral 88) (app/dedup.py).",
+    "Filtros duros deterministas antes del LLM: modalidad, ubicación, salario mínimo, seniority, tecnologías, empresas y palabras excluidas. El motivo del rechazo queda guardado (app/filters.py).",
+    "Scoring con LLM en JSON estricto (response_format json_object, temperature 0.2, 3 intentos que devuelven el error al modelo), tope de llamadas por corrida, corte automático al agotar el límite diario de tokens y respaldo heurístico local, así que todo funciona sin API key (app/scoring.py).",
+    "Bot de Telegram con 6 comandos (/start, /ofertas, /buscar, /perfil, /stats, /sync), tarjetas con botones inline y acceso limitado a un único chat autorizado (app/bot/telegram_bot.py).",
+    "Scheduler con JobQueue: ingesta periódica en un hilo aparte y digest diario a las 9:00 hora de Honduras con ZoneInfo('America/Tegucigalpa') (app/bot/telegram_bot.py, app/config.py).",
+    "CLI con los subcomandos init, sync, rescore, extract, generate, serve y run (app/main.py).",
+    "API FastAPI en :8090 con /api/topics, /api/topics/{slug}, /api/review/due, POST /api/review, /api/progress, /api/graph, /api/health y un fallback que sirve la SPA (app/learn/api.py, app/main.py).",
+    "Skill Map: un extractor de temas (diccionario semilla de 369 términos más validación de mercado, frecuencia mínima de 3) que mide la brecha contra el perfil, un grafo de prerrequisitos curado, un generador de tarjetas y quizzes con LLM que guarda las respuestas en caché SQLite con clave sha256 y repaso espaciado SM-2 modificado (app/learn/extractor.py, seed.py, deps_seed.py, generator.py, srs.py).",
+    "PWA en React 19 + Vite 8 con 4 rutas (/temas, /temas/:slug, /quiz, /mapa). El mapa de dependencias usa Cytoscape con layout cose y se carga de forma diferida; hay service worker de Workbox (web/src/App.tsx, web/src/pages/MapPage.tsx, web/vite.config.ts).",
+    "Operaciones: manage.sh levanta y vigila bot, API y túnel de Cloudflare (detecta túneles zombi y hace un health check HTTPS real); además hay Dockerfile con usuario no root y docker-compose con volumen persistente para el bot (manage.sh, Dockerfile, docker-compose.yml)."
+  ],
+  "builtEn": [
+    "8 independent ingestion adapters that return RawJob: RSS, Greenhouse ATS, RemoteOK, Tecoloco (HTML scraping with selectolax), Get on Board, Himalayas, Jobicy and JSearch/RapidAPI. One failing source doesn't stop the others (app/adapters/*.py, app/adapters/__init__.py, app/pipeline.py).",
+    "Normalizer that detects work mode, seniority, salary range and currency, and technologies via a dictionary, then builds a canonical key slug(title)|slug(company)|slug(location) (app/normalizer.py).",
+    "Cross-source dedup: exact canonical-key match first, then rapidfuzz token_set_ratio matching of titles within the same company (threshold 88) (app/dedup.py).",
+    "Deterministic hard filters that run before any LLM call: work mode, location, minimum salary, seniority, excluded tech, companies and keywords. Each rejection reason is stored (app/filters.py).",
+    "LLM scoring in strict JSON mode (response_format json_object, temperature 0.2, 3 attempts that feed the error back to the model), a per-run call budget, a circuit breaker when the daily token limit runs out, and a local heuristic fallback, so the system works without an API key (app/scoring.py).",
+    "Telegram bot with 6 commands (/start, /ofertas, /buscar, /perfil, /stats, /sync), job cards with inline buttons, and access locked to one authorized chat (app/bot/telegram_bot.py).",
+    "JobQueue scheduler: periodic ingestion runs in a worker thread, and a daily digest goes out at 9:00 Honduras time via ZoneInfo('America/Tegucigalpa') (app/bot/telegram_bot.py, app/config.py).",
+    "CLI with init, sync, rescore, extract, generate, serve and run subcommands (app/main.py).",
+    "FastAPI on :8090 exposing /api/topics, /api/topics/{slug}, /api/review/due, POST /api/review, /api/progress, /api/graph, /api/health, plus an SPA fallback route (app/learn/api.py, app/main.py).",
+    "Skill Map: a topic extractor (a seed dictionary of 369 terms plus market validation, minimum frequency 3) that measures the gap against the profile, a curated prerequisite graph, an LLM generator for flashcards and quizzes with a SQLite response cache keyed by sha256, and modified SM-2 spaced repetition (app/learn/extractor.py, seed.py, deps_seed.py, generator.py, srs.py).",
+    "React 19 + Vite 8 PWA with 4 routes (/temas, /temas/:slug, /quiz, /mapa). The dependency map uses Cytoscape with a cose layout and is lazy-loaded; a Workbox service worker handles offline caching (web/src/App.tsx, web/src/pages/MapPage.tsx, web/vite.config.ts).",
+    "Ops: manage.sh starts and supervises the bot, the API and a Cloudflare quick tunnel (it detects zombie tunnels and runs a real HTTPS health check). There's also a non-root Dockerfile and a docker-compose setup for the bot with a persistent data volume (manage.sh, Dockerfile, docker-compose.yml)."
+  ],
+  "hardPartsEs": [
+    "Pipeline de LLM pensado para gastar poco: los filtros deterministas van primero y cuestan cero, hay presupuesto de llamadas por corrida, reintentos que devuelven el error al modelo, un circuit breaker que detecta el límite diario de tokens ('per day'/'TPD') y respaldo heurístico. Las ofertas de Tecoloco, que no traen descripción, se saltan el LLM para no gastar cupo (app/scoring.py, app/adapters/tecoloco.py).",
+    "Respeto a cuotas de APIs externas: JSearch hace una sola ronda diaria de 3 consultas y lleva un contador mensual persistido en disco con tope de 160 sobre los 200 del plan gratis (app/adapters/jsearch.py).",
+    "Concurrencia en el bot: la ingesta periódica era un callback síncrono que fallaba en python-telegram-bot 22 y bloqueaba el event loop. Ahora corre con asyncio.to_thread, y el digest se programa con zona horaria explícita (app/bot/telegram_bot.py, commit ca4e8d4).",
+    "Deduplicación entre fuentes con dos niveles: clave canónica exacta y similitud difusa con rapidfuzz por empresa (app/dedup.py).",
+    "Caché de generación LLM con clave sha256 en SQLite y validación con Pydantic de la salida del modelo (normaliza nulls, tipos y dificultad) antes de guardar tarjetas y quizzes (app/learn/generator.py).",
+    "Algoritmo de repaso espaciado SM-2 modificado: ease acotado entre 1.3 y 3.0, intervalos de 1, 3 y luego intervalo×ease con tope de 365 días, y conteo de lapsos (app/learn/srs.py).",
+    "Una sola base SQLite en modo WAL con 14 tablas compartidas entre el pipeline de empleo y el módulo de aprendizaje (prefijo learn_) (app/db.py).",
+    "Supervisión de procesos en shell: arranque con setsid/nohup, detección de túneles de cloudflared zombi y health check HTTPS de extremo a extremo (manage.sh)."
+  ],
+  "hardPartsEn": [
+    "A cost-aware LLM pipeline: zero-cost deterministic filters run first, then a per-run call budget, retries that feed the error back to the model, a circuit breaker that detects the provider's daily token limit ('per day'/'TPD'), and a heuristic fallback. Tecoloco offers, which come without a description, skip the LLM so they don't burn quota (app/scoring.py, app/adapters/tecoloco.py).",
+    "Third-party quota discipline: JSearch runs one round of 3 queries per day and keeps a monthly counter persisted to disk, capped at 160 of the free plan's 200 calls (app/adapters/jsearch.py).",
+    "Bot concurrency: the periodic ingestion used to be a sync callback that broke under python-telegram-bot 22 and blocked its event loop. It now runs through asyncio.to_thread, and the digest is scheduled with an explicit timezone (app/bot/telegram_bot.py, commit ca4e8d4).",
+    "Two-tier cross-source dedup: an exact canonical key first, then rapidfuzz fuzzy matching within the same company (app/dedup.py).",
+    "An LLM generation cache keyed by sha256 in SQLite, plus Pydantic validation of model output (coercing nulls, types and difficulty) before cards and quizzes are stored (app/learn/generator.py).",
+    "Modified SM-2 spaced repetition: ease clamped to 1.3-3.0, intervals of 1, then 3, then interval×ease capped at 365 days, with lapse tracking (app/learn/srs.py).",
+    "A single SQLite database in WAL mode with 14 tables shared by the job pipeline and the learning module (learn_ prefix) (app/db.py).",
+    "Shell process supervision: setsid/nohup daemons, zombie cloudflared tunnel detection and an end-to-end HTTPS health check (manage.sh)."
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "Ingestion adapters",
+        "role": "Fetch raw offers from 8 sources, each one isolated from the others' failures",
+        "tech": "httpx, feedparser, selectolax"
+      },
+      {
+        "name": "Normalizer + Dedup",
+        "role": "Build a canonical Job (work mode, seniority, salary, tech) and collapse duplicates",
+        "tech": "Python regex, rapidfuzz"
+      },
+      {
+        "name": "Hard filters",
+        "role": "Deterministic accept/reject against preferences before any LLM spend",
+        "tech": "Python, Pydantic"
+      },
+      {
+        "name": "Scorer",
+        "role": "0-100 fit score with justification, summary and flags; heuristic fallback",
+        "tech": "openai SDK on an OpenAI-compatible endpoint (Gemini per commit ca4e8d4)"
+      },
+      {
+        "name": "SQLite store",
+        "role": "jobs, job_scores, applications and the learn_* tables",
+        "tech": "sqlite3 in WAL mode"
+      },
+      {
+        "name": "Telegram bot + scheduler",
+        "role": "Commands, inline cards, hourly ingestion (default) and daily digest",
+        "tech": "python-telegram-bot[job-queue], long polling"
+      },
+      {
+        "name": "Skill Map backend",
+        "role": "Topic extraction, prerequisite graph, LLM-generated cards and quizzes, SM-2 reviews",
+        "tech": "FastAPI, Uvicorn"
+      },
+      {
+        "name": "Skill Map PWA",
+        "role": "Topics list, topic detail, daily quiz, dependency map",
+        "tech": "React 19, TypeScript, Vite 8, react-router 7, Cytoscape, vite-plugin-pwa"
+      },
+      {
+        "name": "Ops",
+        "role": "Process lifecycle, public HTTPS tunnel, containerized bot",
+        "tech": "Bash (manage.sh), cloudflared quick tunnel, Docker Compose"
+      }
+    ],
+    "services": [
+      "Telegram Bot API",
+      "OpenAI-compatible LLM endpoint (Gemini per commit ca4e8d4; Groq used earlier per code comment)",
+      "RapidAPI JSearch",
+      "Greenhouse public job board API",
+      "RemoteOK API",
+      "Get on Board API",
+      "Himalayas API",
+      "Jobicy API",
+      "Tecoloco public HTML",
+      "RSS/feeds configured in .env.example (Remotive, We Work Remotely)",
+      "Cloudflare quick tunnel (trycloudflare.com)"
+    ],
+    "dataFlow": "Every INGEST_INTERVAL_MIN minutes (default 60, or on /sync) the JobQueue runs pipeline.run_ingest in a worker thread. Each adapter returns RawJob items, which the normalizer turns into canonical Jobs. The dedup step either updates an existing row or inserts a new one into SQLite (WAL). New jobs go through deterministic hard filters: rejections are stored with score 0 and a reason, and survivors are scored by the LLM in strict JSON mode, falling back to a heuristic when there's no key, no budget or the daily token limit is hit. Scores land in job_scores. At 9:00 America/Tegucigalpa the bot sends a digest of jobs above NOTIFY_THRESHOLD, capped by MAX_DAILY_DIGEST and a per-source limit, to the one whitelisted chat. Separately, `app.main extract` mines the stored corpus for market topics missing from the profile, `generate` builds LLM cards and quizzes (cached by sha256), and FastAPI on :8090 serves /api/* plus the React PWA, which is exposed to the phone through a Cloudflare quick tunnel."
+  },
+  "stack": [
+    "Python 3.12 (Docker base python:3.12-slim)",
+    "httpx",
+    "feedparser",
+    "selectolax",
+    "Pydantic v2",
+    "python-telegram-bot[job-queue] >=21",
+    "openai SDK >=1.40 (OpenAI-compatible endpoint)",
+    "rapidfuzz",
+    "python-dotenv",
+    "FastAPI",
+    "Uvicorn",
+    "SQLite (WAL)",
+    "React 19",
+    "TypeScript 5.9",
+    "Vite 8",
+    "react-router-dom 7",
+    "Cytoscape",
+    "vite-plugin-pwa / Workbox",
+    "Docker + Docker Compose",
+    "Bash",
+    "cloudflared"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "2",
+      "evidence": "git log --oneline | wc -l in /home/djmike/projects/job-hunter"
+    },
+    {
+      "label": "First commit",
+      "value": "2026-10-25 (design doc dated 2026-10-21)",
+      "evidence": "git log --reverse (1744574); docs/DESIGN.md 'Fecha'"
+    },
+    {
+      "label": "Last commit",
+      "value": "2026-11-17 (Gemini as the LLM, new sources, scheduler fixes)",
+      "evidence": "git log -1 (ca4e8d4)"
+    },
+    {
+      "label": "Ingestion sources",
+      "value": "8 adapters (RSS, Greenhouse, RemoteOK, Tecoloco, Get on Board, Himalayas, Jobicy, JSearch)",
+      "evidence": "app/adapters/__init__.py"
+    },
+    {
+      "label": "SQLite tables",
+      "value": "14 CREATE TABLE statements (jobs, job_scores, applications plus 11 learn_* tables), WAL mode",
+      "evidence": "app/db.py"
+    },
+    {
+      "label": "API endpoints",
+      "value": "7 /api routes plus an SPA fallback",
+      "evidence": "app/learn/api.py"
+    },
+    {
+      "label": "PWA routes",
+      "value": "4 (/temas, /temas/:slug, /quiz, /mapa)",
+      "evidence": "web/src/App.tsx"
+    },
+    {
+      "label": "Telegram commands",
+      "value": "6",
+      "evidence": "app/bot/telegram_bot.py build_app()"
+    },
+    {
+      "label": "CLI subcommands",
+      "value": "7 (init, sync, rescore, extract, generate, serve, run)",
+      "evidence": "app/main.py"
+    },
+    {
+      "label": "Python LOC",
+      "value": "3,027 lines across 28 files",
+      "evidence": "wc -l app/*.py app/*/*.py"
+    },
+    {
+      "label": "TypeScript/TSX LOC",
+      "value": "1,701 lines + 1,362 lines of hand-written CSS",
+      "evidence": "wc -l web/src/**/*.ts(x), web/src/styles.css"
+    },
+    {
+      "label": "Shell LOC",
+      "value": "139 (manage.sh 92, agentos-bot.sh 47)",
+      "evidence": "wc -l *.sh"
+    },
+    {
+      "label": "Skill Map seed data",
+      "value": "369 seed terms, 38 curated topics, 89 dependency-graph entries with 84 prerequisite edges",
+      "evidence": "app/learn/seed.py SEED_TERMS, curated.py CURATED_TOPICS, deps_seed.py DEPS (counted by parsing the literals)"
+    },
+    {
+      "label": "Tests / CI",
+      "value": "None (stated explicitly in the README)",
+      "evidence": "README.md 'Estado y limitaciones'; no test files in git ls-files"
+    },
+    {
+      "label": "Design docs",
+      "value": "DESIGN.md (315 lines), SKILLMAP_DESIGN.md (223), USO.md (163), interactive architecture.html (213), senior-topics research (288)",
+      "evidence": "docs/"
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/job-hunter",
+    "repoVisibility": "private",
+    "live": "",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": [
+      "#0d1117",
+      "#161b22",
+      "#1c2129",
+      "#30363d",
+      "#e6edf3",
+      "#8b949e",
+      "#58a6ff",
+      "#3fb950",
+      "#f85149",
+      "#d29922",
+      "#bc8cff",
+      "#f0883e",
+      "#7c5cff"
+    ],
+    "fonts": [
+      "system-ui stack (ui-sans-serif, -apple-system, Segoe UI, Roboto)",
+      "ui-monospace / SFMono-Regular / Menlo for code"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/job-hunter/web/public/icon.svg"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/job-hunter/docs/architecture.html",
+      "/home/djmike/projects/job-hunter/web/public/icon.svg"
+    ],
+    "uiNotes": "GitHub-dark-style palette defined as CSS variables in web/src/styles.css (bg #0d1117, panels #161b22, accent blue #58a6ff, green/red/yellow/purple/orange status colors). Mobile-first PWA in plain CSS, theme_color #0d1117. The icon is an open book with a #58a6ff -> #7c5cff -> #bc8cff gradient on a rounded dark square (512x512 viewBox SVG). docs/architecture.html is a self-contained interactive architecture diagram that opens straight from file:// with no server. There are no screenshots or videos in the repo."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "Primary: build an abstract animated pipeline in the portfolio. Source labels (RSS, Greenhouse, RemoteOK, Tecoloco, Get on Board, Himalayas, Jobicy, JSearch) stream cards into Normalize -> Dedup (two cards merge) -> Hard filters (some cards fade out with a reason chip) -> LLM score (a 0-100 counter ticks up) -> a phone mockup showing a Telegram digest card. Use the project palette (#0d1117 / #58a6ff / #3fb950 / #bc8cff) and FAKE job data only.",
+      "Secondary clip: record /home/djmike/projects/job-hunter/docs/architecture.html opened via file:// (static, no backend). Click through its interactive parts and capture at 1280x800 for about 12s.",
+      "Optional third clip (Skill Map graph): only if a throwaway DB is seeded with the curated topics (app/learn/curated.py + deps_seed.py, with no real job rows), run `python -m app.main serve` locally and record /mapa. Let the Cytoscape cose layout settle, tap a node, then go to /quiz and answer one question. Check before publishing that no job titles or company names show up.",
+      "Never record the Telegram chat or a live trycloudflare URL."
+    ],
+    "notes": "The repo is private, there's no permanent production URL (the Cloudflare quick tunnel is ephemeral, per manage.sh/README), and the real UI is a Telegram chat plus a PWA backed by a DB that holds the owner's profile and scraped offers. So a generative animation is the safe hero preview, with the static architecture.html as a real-artifact supplement."
+  },
+  "sensitive": [
+    "/home/djmike/projects/job-hunter/.env, .env.bak-groq and .env.bak-0410 (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, OPENAI_API_KEY, JSEARCH_RAPIDAPI_KEY); not read",
+    "data/jobs.db (scraped offers plus the owner's scores and applications) and data/jsearch_usage.json when present",
+    "data/profile.json and data/preferences.json (+ .bak copies): personal candidate profile, salary expectations, location",
+    "logs/*.log: the README warns that httpx logs the full Telegram API URL, bot token included, at INFO level",
+    "logs/tunnel-url.txt and any trycloudflare.com URL (would expose the PWA/API publicly with no auth)",
+    "The Telegram chat itself and the chat ID",
+    "JSearch query strings in app/adapters/jsearch.py reveal the owner's target location and roles",
+    "bin/cloudflared binary (not secret, but not a portfolio artifact)"
+  ],
+  "connections": [
+    "life-os: /home/djmike/projects/life-os/scripts/sync_jobs.py opens job-hunter's data/jobs.db read-only (sqlite mode=ro, overridable via JOBHUNTER_DB) and upserts offers with hard_filter_passed=1 and score>=70 (default --min-score) into life-os's Supabase table lifeos.entities as 'job_offer'. Offers with expired_at set propagate as 'discarded', although job-hunter's README notes the Telegram discard button that should set it is currently broken.",
+    "system-portfolio: job-hunter is named in /home/djmike/projects/system-portfolio/PRODUCT.md as one of the private projects shown only through architecture and synthetic demos.",
+    "No Supabase project of its own: storage is local SQLite only (INVENTARIO-PROYECTOS.md line 39)."
+  ],
+  "portfolioScore": 7,
+  "scoreReason": "A real end-to-end system with multi-source ingestion, cross-source dedup, a cost-aware LLM pipeline (deterministic pre-filters, budget, circuit breaker, retry with error feedback, heuristic fallback), quota-aware third-party API use, an async/threading fix in the scheduler, SM-2 spaced repetition, a React/Cytoscape PWA, Docker and shell process supervision, plus solid design docs. That breadth reads well for full-stack/DevOps roles. Holding it back: only 2 commits (little visible history), no tests or CI, a private repo, no permanent live URL, single-user scope, and the README itself documents known bugs (the discard button, repeated digest entries).",
+  "timeline": {
+    "commits": 2,
+    "firstCommit": "2026-10-25",
+    "lastCommit": "2026-11-17"
+  },
+  "corrections": [
+    "Skill Map seed dictionary: changed 'about 137 terms' to 369 (AST count of SEED_TERMS in app/learn/seed.py) in builtEs/builtEn and facts.",
+    "Dependency seed: changed '19 dependency entries' to 89 DEPS entries with 84 prerequisite edges (app/learn/deps_seed.py).",
+    "Removed '~' from LOC facts (exact counts re-run: 3,027 Python lines in 28 files, 1,701 TS/TSX, 1,362 CSS).",
+    "Connections: removed reference to system-portfolio/src/data/profile.ts (file does not exist); kept PRODUCT.md.",
+    "Connections: dropped the agent-os entry (agentos-bot.sh contains no agent-os reference and nothing in agent-os references job-hunter).",
+    "Connections (life-os): added the caveat that the Telegram discard button that sets expired_at is broken per README, and the --min-score default.",
+    "Bot cards: dropped 'HTML' from card description (only the digest uses parse_mode HTML; other replies use Markdown).",
+    "Bot concurrency: clarified that the sync callback raised a TypeError under PTB 22 per commit ca4e8d4 message.",
+    "dataFlow: noted INGEST_INTERVAL_MIN default 60 (app/config.py); score-0 rejections re-verified in app/pipeline.py.",
+    "Services: Get on Board 'API v0' version removed (not verified); RSS entry now says feeds come from .env.example.",
+    "Added app/pipeline.py, app/config.py, app/adapters/tecoloco.py and app/main.py as evidence where they back the claim.",
+    "uiNotes/previewPlan: removed unverified details about architecture.html tabs and clickable node panels.",
+    "Sensitive: added that JSearch query strings in code reveal the owner's target location/roles; noted data/jsearch_usage.json may not exist yet.",
+    "Repo visibility 'private' confirmed with gh repo view."
+  ]
+}

@@ -26,3 +26,8 @@ portfolio-*.png
 *.njsproj
 *.sln
 *.sw?
+
+# Documentos personales y borradores del CV (repo público: nunca subirlos)
+/cv_build/
+/fototitulo*
+/CV_Michael_Chang*

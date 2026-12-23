@@ -1,0 +1,239 @@
+{
+  "id": "dental-clinic-admin",
+  "name": "Ortonova · Admin Clínico",
+  "paths": [
+    "/home/djmike/projects/dental-clinic-admin"
+  ],
+  "kind": "admin-panel",
+  "status": "paused",
+  "oneLinerEs": "Panel administrativo para la clínica dental Ortonova: turnos de caja con arqueo por denominaciones, procedimientos por doctor, inventario, gastos, comisiones POS y contabilidad en Excel, con seguridad por rol en Postgres.",
+  "oneLinerEn": "Back-office panel for the Ortonova dental clinic: cash-register shifts with denomination counts, procedures per dentist, inventory, expenses, card-fee tracking and Excel bookkeeping, with role-based security enforced in Postgres.",
+  "problemEs": "La clínica necesitaba un back-office para sus cobros, ventas y cierres de caja. Con el panel, los asistentes anotan cada tratamiento y venta, que queda vinculado al turno de caja abierto. Al cierre se cuenta el efectivo por billete (lempiras y dólares) y se compara con lo esperado. El administrador ve en el dashboard la ganancia neta del mes, ya descontados los gastos y la comisión del POS. Está pensado para dos roles, administrador y cajero. Los doctores no usan el sistema: solo dictan los precios de sus tratamientos.",
+  "problemEn": "The clinic needed a back office for its payments, product sales and cash closings. With the panel, assistants log every treatment and sale, and each one is tied automatically to the open cash shift. At closing time cash is counted bill by bill (Honduran lempiras and US dollars) and compared against the expected total. The admin sees monthly net profit on a dashboard, with expenses and POS card fees already taken out. It serves two roles, admin and cashier. Dentists do not use the system; they only set the prices of their treatments.",
+  "builtEs": [
+    "SPA en Vue 3 con 7 secciones (Dashboard, Caja, Procedimientos, Doctores, Inventario, Gastos, Ajustes) más la pantalla de login. La navegación se filtra por rol: el cajero ve 4 secciones y el admin las 7 (src/App.vue, README.md)",
+    "Turnos de caja: apertura con fondo inicial, entradas y salidas de efectivo, facturación por método de pago, arqueo por denominaciones en HNL y USD con tasa de cambio, efectivo contado contra esperado, sobrante o faltante, entregas e historial de cierres (src/views/CashShiftView.vue, src/components/DenominationCounter.vue)",
+    "Procedimientos con doctor, tratamiento, precio unitario, cantidad, total calculado, factura, método de pago y estado pendiente/verificado, más filtros y totales del día por método (src/views/ProceduresView.vue)",
+    "Inventario con ventas que descuentan stock de forma atómica en una RPC, y eliminación que lo repone (src/views/InventoryView.vue, supabase/schema.sql create_sale/delete_sale)",
+    "Dashboard mensual con ingresos, gastos, comisión POS, ganancia neta, margen, gráfico de barras de 12 meses, dona por método de pago y ranking de doctores, con gráficos SVG propios sin librería (src/views/DashboardView.vue, src/components/BarChart.vue, src/components/DonutChart.vue)",
+    "Exportación a un libro .xlsx con 6 hojas (Resumen, Pagos, Ventas, Gastos, Movimientos de caja, Cierres de turno), más una plantilla descargable e importación masiva con parseo tolerante, vista previa con errores por fila, validación previa sin escritura (dry run) e inserción atómica de hasta 500 filas (src/lib/excel.js, src/components/ImportPreviewTable.vue, supabase/schema.sql import_procedures)",
+    "Gestión de usuarios y roles admin/cajero desde Ajustes mediante la RPC admin_set_role. No hay registro público y los usuarios nuevos nacen inactivos (src/views/SettingsView.vue, supabase/schema.sql)",
+    "Modo demo: sin .env la capa de datos usa un CRUD en memoria con datos ficticios deterministas, con fechas relativas a hoy (src/lib/api.js, src/lib/supabase.js)"
+  ],
+  "builtEn": [
+    "Vue 3 SPA with 7 sections (Dashboard, Cash, Procedures, Doctors, Inventory, Expenses, Settings) plus a login screen. Navigation is filtered by role: cashiers see 4 sections, admins see all 7 (src/App.vue, README.md)",
+    "Cash shifts: open with a starting float, log cash in/out, track billing per payment method, count cash by denomination in HNL and USD with an exchange rate, compare counted vs. expected cash, record over/short and hand-offs, and keep a shift history (src/views/CashShiftView.vue, src/components/DenominationCounter.vue)",
+    "Procedures with dentist, treatment, unit price, quantity, computed total, invoice number, payment method and pending/verified status, plus filters and per-method daily totals (src/views/ProceduresView.vue)",
+    "Inventory where a sale deducts stock atomically through an RPC, and deleting a sale restores it (src/views/InventoryView.vue, supabase/schema.sql create_sale/delete_sale)",
+    "Monthly dashboard: revenue, expenses, POS fees, net profit, margin, a 12-month bar chart, a payment-method donut and a dentist ranking, with charts hand-built in SVG and no chart library (src/views/DashboardView.vue, src/components/BarChart.vue, src/components/DonutChart.vue)",
+    "Excel export to a 6-sheet .xlsx workbook (Summary, Payments, Sales, Expenses, Cash movements, Shift closings), plus a downloadable template and bulk import with tolerant parsing, per-row error preview, a dry-run validation that writes nothing, and an atomic insert of up to 500 rows (src/lib/excel.js, src/components/ImportPreviewTable.vue, supabase/schema.sql import_procedures)",
+    "User and role management (admin/cashier) from Settings through the admin_set_role RPC. There is no public sign-up, and new users start out inactive (src/views/SettingsView.vue, supabase/schema.sql)",
+    "Demo mode: with no .env, the data layer switches to an in-memory CRUD seeded with deterministic fictional data dated relative to today (src/lib/api.js, src/lib/supabase.js)"
+  ],
+  "hardPartsEs": [
+    "Seguridad en la base de datos: RLS en las 9 tablas con 30 policies por rol. Los helpers SECURITY DEFINER is_admin()/has_role() evitan la recursión en las policies de profiles. El trigger protect_profile_role impide que alguien cambie su propio rol (supabase/schema.sql)",
+    "Lógica de negocio en PL/pgSQL: 7 RPCs SECURITY DEFINER con search_path fijo, EXECUTE solo para authenticated y una verificación de perfil activo. close_shift bloquea la fila del turno con SELECT ... FOR UPDATE y calcula en el servidor la facturación por método, el efectivo esperado, el conteo por denominaciones HNL/USD y la diferencia (supabase/schema.sql)",
+    "Integridad de caja: un índice único parcial garantiza un solo turno abierto, y el trigger guard_shift_open vuelve de solo lectura los procedimientos, ventas y movimientos de un turno cerrado, salvo para el admin (supabase/schema.sql)",
+    "Aislamiento dentro de un proyecto Supabase compartido con otras apps: esquema dedicado `dental` y un bloque DO que reescribe pgrst.db_schemas conservando la configuración existente con `public` primero. Esto corrigió un error PGRST205 que rompía la tienda MixedGames. Además, handle_new_user se envolvió en un manejo de excepciones para no bloquear las altas de otras apps (commit 6ea18a5, supabase/schema.sql)",
+    "Importación de Excel robusta: normalización de encabezados (NFD), números localizados, fechas y métodos de pago, con validación seca en el servidor e inserción todo-o-nada (src/lib/excel.js, supabase/schema.sql import_procedures). exceljs se carga con import() dinámico para no inflar el bundle inicial",
+    "Migraciones idempotentes: schema.sql completo más un delta (supabase/migrations/20261116_caja_roles.sql) para bases ya provisionadas"
+  ],
+  "hardPartsEn": [
+    "Database-enforced security: RLS on all 9 tables with 30 role-based policies. SECURITY DEFINER helpers is_admin()/has_role() avoid recursive policies on profiles, and the protect_profile_role trigger stops users from changing their own role (supabase/schema.sql)",
+    "Business logic in PL/pgSQL: 7 SECURITY DEFINER RPCs with a pinned search_path, EXECUTE granted only to authenticated, and an active-profile check. close_shift locks the shift row with SELECT ... FOR UPDATE and computes billing per method, expected cash, the HNL/USD denomination count and the difference on the server (supabase/schema.sql)",
+    "Cash integrity: a partial unique index guarantees only one open shift, and the guard_shift_open trigger makes procedures, sales and cash movements of a closed shift read-only for everyone except admins (supabase/schema.sql)",
+    "Isolation inside a Supabase project shared with other apps: a dedicated `dental` schema, plus a DO block that rewrites pgrst.db_schemas while keeping the existing settings with `public` first. That fixed a PGRST205 error that had broken the MixedGames store. The auth trigger handle_new_user is also wrapped in an exception handler so it never blocks sign-ups for other apps (commit 6ea18a5, supabase/schema.sql)",
+    "Robust Excel import: header normalization (NFD), localized numbers, dates and payment methods, then a server-side dry run and an all-or-nothing insert (src/lib/excel.js, supabase/schema.sql import_procedures). exceljs is loaded with a dynamic import() to keep the initial bundle small",
+    "Idempotent migrations: a full schema.sql plus a delta migration (supabase/migrations/20261116_caja_roles.sql) for databases that were already provisioned"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "SPA",
+        "role": "UI with 7 views, modals, role-filtered navigation and state-based navigation (no router)",
+        "tech": "Vue 3 <script setup>, Vite 6"
+      },
+      {
+        "name": "Data layer",
+        "role": "Chooses between Supabase and an in-memory demo CRUD",
+        "tech": "src/lib/api.js, @supabase/supabase-js 2.x"
+      },
+      {
+        "name": "Auth",
+        "role": "Email/password login, no public sign-up, session kept in localStorage",
+        "tech": "Supabase Auth"
+      },
+      {
+        "name": "Database",
+        "role": "9 tables in the dedicated `dental` schema, RLS on every table, 3 triggers, partial unique index",
+        "tech": "Supabase Postgres"
+      },
+      {
+        "name": "RPC layer",
+        "role": "Atomic operations: sales and stock, open/close shift, cash movements, bulk import, role admin",
+        "tech": "PL/pgSQL SECURITY DEFINER functions"
+      },
+      {
+        "name": "Excel engine",
+        "role": "6-sheet workbook export, template download, tolerant import parsing",
+        "tech": "exceljs (dynamic import)"
+      },
+      {
+        "name": "Charts",
+        "role": "12-month bar chart (stacked or grouped) and payment-method donut",
+        "tech": "Custom SVG Vue components"
+      }
+    ],
+    "services": [
+      "Supabase (Auth + Postgres + PostgREST)",
+      "Vercel (static hosting, project dental-clinic-admin)",
+      "GitHub (repo DjMike32/dental-clinic-admin)"
+    ],
+    "dataFlow": "An admin or cashier logs in with Supabase Auth from the Vue SPA. supabase-js attaches the JWT and always sends Accept-Profile: dental, so PostgREST serves the isolated `dental` schema, where RLS policies keyed on profiles.role filter every read and write. Plain CRUD (procedures, expenses, catalogs) goes straight through PostgREST. Operations that must be atomic (create_sale/delete_sale with stock changes, open_shift, add_cash_movement, close_shift with server-side reconciliation, import_procedures with dry run, admin_set_role) go through SECURITY DEFINER RPCs, and triggers keep closed shifts immutable. The client loads all rows and computes dashboard KPIs and charts in the browser. exceljs is loaded on demand to export the workbook or parse an upload, which is first previewed and validated with a server dry run, then inserted in one transaction. With no env vars, the same API runs against seeded in-memory data (demo mode)."
+  },
+  "stack": [
+    "Vue 3.5",
+    "Vite 6",
+    "@vitejs/plugin-vue 5",
+    "JavaScript (ES modules, no TypeScript)",
+    "@supabase/supabase-js 2.45",
+    "Supabase Auth",
+    "PostgreSQL / PL/pgSQL",
+    "Row Level Security",
+    "PostgREST",
+    "exceljs 4.4",
+    "Custom SVG charts",
+    "Plain CSS with custom properties",
+    "Intl.NumberFormat es-HN / HNL",
+    "Vercel"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "4 (2026-10-25 to 2026-11-16)",
+      "evidence": "git log in /home/djmike/projects/dental-clinic-admin"
+    },
+    {
+      "label": "Database tables",
+      "value": "9 in schema `dental`",
+      "evidence": "supabase/schema.sql (create table dental.*)"
+    },
+    {
+      "label": "RLS policies",
+      "value": "30",
+      "evidence": "grep -c 'create policy' supabase/schema.sql"
+    },
+    {
+      "label": "Postgres functions",
+      "value": "12 (7 RPCs + 5 helper/trigger functions)",
+      "evidence": "supabase/schema.sql"
+    },
+    {
+      "label": "Triggers",
+      "value": "3 (on_auth_user_created, trg_guard_shift_open, trg_protect_profile_role)",
+      "evidence": "supabase/schema.sql"
+    },
+    {
+      "label": "Screens",
+      "value": "7 views + login; 9 components",
+      "evidence": "src/views/, src/components/"
+    },
+    {
+      "label": "Lines of code",
+      "value": "Vue 4,547 · JS 2,660 · CSS 1,463 · SQL 2,701 (schema 1,473 + migration 1,228)",
+      "evidence": "wc -l over src/ and supabase/"
+    },
+    {
+      "label": "Bulk import limit",
+      "value": "500 rows per atomic import, with dry run",
+      "evidence": "supabase/schema.sql import_procedures"
+    },
+    {
+      "label": "Excel export",
+      "value": "6-sheet workbook",
+      "evidence": "README.md, src/lib/excel.js"
+    },
+    {
+      "label": "Tests / CI",
+      "value": "None (no test files, no lint, no CI, per README 'No implementado')",
+      "evidence": "README.md, file listing"
+    },
+    {
+      "label": "Database status",
+      "value": "The `dental` schema was dropped on 2026-12-04 by a cleanup migration of the shared Supabase project; it survives only in a backup",
+      "evidence": "/home/djmike/projects/INVENTARIO-PROYECTOS.md"
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/dental-clinic-admin",
+    "repoVisibility": "unknown"
+  },
+  "visual": {
+    "brandColors": [
+      "#0ea5e9",
+      "#0284c7",
+      "#0369a1",
+      "#075985",
+      "#38bdf8",
+      "#bae6fd",
+      "#e0f2fe",
+      "#f0f9ff",
+      "#ffffff",
+      "#0f172a",
+      "#64748b",
+      "#16a34a",
+      "#ef4444",
+      "#d97706",
+      "#f43f5e"
+    ],
+    "fonts": [
+      "system-ui stack (-apple-system, Segoe UI, Roboto, Helvetica Neue)"
+    ],
+    "logoPaths": [],
+    "mediaPaths": [],
+    "uiNotes": "White surfaces with a sky-blue palette (src/styles.css :root, 'blanco + azul cielo'), 14px radius cards, soft blue-tinted shadows, inline SVG line icons in Heroicons-outline style (src/components/Icon.vue), custom SVG bar and donut charts, toasts in the bottom corner. Spanish-only UI, currency in lempiras. No favicon or logo file and no public/ folder. Only CSS transitions of 120 ms, no keyframe animations. There is no usable screenshot or media in the repo (see sensitive)."
+  },
+  "previewPlan": {
+    "strategy": "record-local-build",
+    "url": "http://localhost:5174",
+    "steps": [
+      "Clone or copy the repo into a scratch folder and run with NO .env (or with PUBLIC_SUPABASE_URL/ANON_KEY empty): isSupabaseConfigured becomes false and the app starts in demo mode as 'Administrador Demo', with no login and fictional seeded data (src/lib/supabase.js, src/lib/api.js)",
+      "npm install && npm run dev (Vite port 5174), or npm run build && npm run preview",
+      "Playwright script at 1440x900: Dashboard (hover the 12-month bar chart and the donut) -> Caja: open a shift with a 2,000 float, add one Entrada and one Salida, type bill counts into the denomination counter so the counted vs. expected chips update live -> Procedimientos: scroll the list, open 'Nuevo procedimiento', show the computed total -> Inventario: register a sale and watch stock drop -> Ajustes: show payment methods with POS %",
+      "Optional: in Procedimientos, use Importar .xlsx with the downloaded template to show the import preview table with per-row validation",
+      "Trim to a 10-15 s loop, export as MP4/WebM plus a poster frame"
+    ],
+    "notes": "Do not record the deployed Vercel site: its database schema was dropped on 2026-12-04, so it has no data to show. Demo data is fictional (made-up dentists, generic patient names, admin@demo.local)."
+  },
+  "sensitive": [
+    "/home/djmike/projects/dental-clinic-admin/excel de pagos clinic.jpeg (untracked): likely a photo of the clinic's real payment records (patients, amounts). Never show or publish it",
+    "Any data from the real clinic database or from its backup (patient names, payments, cash closings, staff emails)",
+    ".env values (PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY) and the shared Supabase project ref",
+    "Staff and admin email addresses (dental.profiles) and the commit author email in git history",
+    "Repo visibility was not verified: link to it only after confirming it is public"
+  ],
+  "connections": [
+    "It lived in the same shared Supabase project as the MixedGames board-game store (boardgame-store), meal-plater and nutriplan, isolated in the `dental` schema (README.md, /home/djmike/projects/meal-plater/docs/migracion/inventario-supabase.md)",
+    "Its global auth.users trigger on_auth_user_created replaced nutriplan's trigger of the same name, and its pgrst.db_schemas rewrite left out the `nutrition` schema. Both are documented as cross-app conflicts in meal-plater/docs/migracion/inventario-supabase.md",
+    "Commit 6ea18a5 fixed a PGRST205 error it caused in MixedGames by keeping `public` first in pgrst.db_schemas",
+    "Uses the same PUBLIC_SUPABASE_* env var names as its sibling projects (src/lib/supabase.js comment)",
+    "On 2026-12-04 the shared project was cleaned up to MixedGames only and the `dental` schema was dropped. A full backup exists, and a restore to a new dedicated project is planned (/home/djmike/projects/INVENTARIO-PROYECTOS.md)"
+  ],
+  "portfolioScore": 6,
+  "scoreReason": "It is a real business tool for a real clinic, and the strongest work is in the database. Rules are enforced in Postgres: RLS on every table, SECURITY DEFINER RPCs with row locking, a partial unique index, triggers that keep closed shifts immutable, and an atomic Excel import with a dry run. It also includes a careful fix for running alongside other apps in a shared Supabase project, which reads well for full-stack and DevOps roles. What holds the score back: plain JavaScript (no TypeScript), no tests, lint or CI, only 4 commits, no router, all filtering done in the client, and no live demo with data because the database was dropped. A demo-mode recording makes it presentable.",
+  "timeline": {
+    "commits": 4,
+    "firstCommit": "2026-10-25",
+    "lastCommit": "2026-11-16"
+  },
+  "corrections": [
+    "problemEs/problemEn: removed the claim that the clinic previously kept everything in Excel sheets (not stated in any doc or code); added that dentists only set treatment prices (README.md)",
+    "links: removed live URL dental-clinic-admin-phi.vercel.app and liveNeedsAuth (URL not found in repo or project docs; no .vercel link folder)",
+    "links.repoVisibility: changed 'private' to 'unknown' (package.json has private:true for npm, but GitHub visibility could not be verified offline)",
+    "architecture.services: GitHub entry no longer claims a private repo",
+    "architecture.components Charts: 'stacked bars' changed to 'stacked or grouped' (BarChart.vue has a stacked prop, default false)",
+    "visual.uiNotes: removed the path and description of the untracked clinic photo (kept only in sensitive); clarified 'no keyframe animations' and Heroicons-style icons",
+    "previewPlan.notes: dropped the unverified claim that the deployed site shows only a login screen; kept that its schema was dropped (INVENTARIO-PROYECTOS.md)",
+    "sensitive: removed the _backups folder name, added commit author email, and replaced 'Repo is private' with a verify-before-linking note"
+  ]
+}

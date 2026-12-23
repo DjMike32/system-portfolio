@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Terminal rebuilt with the Midnight Glass palette of dotfiles/starship/starship.toml.
+     The prompt follows that file's format and the cheatsheet lines are quoted from
+     dotfiles/bin/help.md. No secrets, hostnames or personal paths. -->
+<html lang="es" data-loop="9" data-poster="4.6">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+.term {
+  --bg: #16161e; --bar: #1a1b26; --text: #c0caf5; --dim: #565f89; --surface2: #3b4261;
+  --mauve: #bb9af7; --blue: #7aa2f7; --yellow: #e0af68; --teal: #7dcfff; --green: #9ece6a; --red: #f7768e;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'JetBrainsMono NFM', ui-monospace, monospace; font-size: 15px; line-height: 1.55;
+}
+.tabs { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 12px; background: var(--bar); border-bottom: 1px solid #24283b; font-size: 13px; }
+.tabs span { padding: 7px 16px; border-radius: 8px 8px 0 0; color: #8189b0; }
+.tabs span.on { background: var(--bg); color: var(--text); }
+.out { padding: 16px 24px; }
+.pr { display: flex; white-space: pre; }
+.pr .fill { flex: 1; }
+.s2 { color: var(--surface2); } .mv { color: var(--mauve); font-weight: 700; } .bl { color: var(--blue); } .ye { color: var(--yellow); } .rd { color: var(--red); } .gr { color: var(--green); } .te { color: var(--teal); } .dm { color: #a9b1d6; }
+.typed { display: inline-block; white-space: pre; }
+.h1 { color: var(--mauve); font-weight: 700; margin: 6px 0 4px; }
+.h2 { color: var(--blue); font-weight: 700; margin-top: 10px; }
+.row { display: grid; grid-template-columns: 250px 1fr; white-space: pre; }
+.row code { color: var(--yellow); font-family: inherit; }
+.gap { height: 12px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+</style>
+</head>
+<body>
+<div class="sheet" style="left:50px; top:36px; width:1180px; height:690px"><div class="screen"><div class="term">
+  <div class="tabs"><span class="on">Ubuntu</span><span>PowerShell</span></div>
+  <div class="out">
+    <div class="pr"><span class="s2">╭─</span><span class="mv"> michael </span><span class="s2">│</span><span class="bl"> &#xf07b; ~/projects/portfolio </span><span class="s2">│</span><span class="ye"> &#xe0a0; main </span><span class="fill"></span><span class="gr">&#xe718; v24 </span></div>
+    <div class="pr"><span class="s2">╰─</span><span class="gr">❯ </span><span class="typed" data-cue="type" data-at="0.3">help</span></div>
+    <div data-at="1.0"><p class="h1">◈ Cheatsheet · AGENT-OS · Midnight Glass</p><p class="dm">Guía rápida de tu entorno. Escribe help cuando quieras volver a verla.</p></div>
+    <div class="cols">
+      <div>
+        <p class="h2" data-at="1.4">Terminal (zsh)</p>
+        <p class="row" data-at="1.6"><code>Tab</code>Completado con menú fzf</p>
+        <p class="row" data-at="1.75"><code>Ctrl+R</code>Búsqueda de historial con fzf</p>
+        <p class="row" data-at="1.9"><code>Alt+C</code>cd a una carpeta elegida con fzf</p>
+        <p class="row" data-at="2.05"><code>Esc Esc</code>Añade/quita sudo al comando</p>
+        <p class="row" data-at="2.2"><code>z &lt;nombre&gt;</code>Salta a un directorio frecuente</p>
+        <p class="h2" data-at="2.5">IA</p>
+        <p class="row" data-at="2.7"><code>cl</code>Claude Code</p>
+        <p class="row" data-at="2.85"><code>ask "pregunta"</code>Respuesta rápida sin abrir sesión</p>
+        <p class="row" data-at="3.0"><code>oc</code>OpenCode</p>
+      </div>
+      <div>
+        <p class="h2" data-at="3.3">Comandos propios</p>
+        <p class="row" data-at="3.5"><code>t [nombre]</code>Entra a la sesión tmux</p>
+        <p class="row" data-at="3.65"><code>y</code>yazi; al salir te deja ahí</p>
+        <p class="row" data-at="3.8"><code>port 3000</code>Muestra qué usa un puerto</p>
+        <p class="row" data-at="3.95"><code>sysupdate</code>Ver actualizaciones de todo</p>
+        <p class="row" data-at="4.1"><code>sysclean</code>Ver limpieza de cachés</p>
+        <p class="row" data-at="4.25"><code>lg / lzd</code>LazyGit / LazyDocker</p>
+        <p class="row" data-at="4.4"><code>dnr / dnt / dnf</code>dotnet run / test / format</p>
+      </div>
+    </div>
+    <div class="gap"></div>
+    <div data-at="5.2">
+      <div class="pr"><span class="s2">╭─</span><span class="mv"> michael </span><span class="s2">│</span><span class="bl"> &#xf07b; ~/projects/portfolio </span><span class="s2">│</span><span class="ye"> &#xe0a0; main </span><span class="fill"></span><span class="gr">&#xe718; v24 </span></div>
+      <div class="pr"><span class="s2">╰─</span><span class="gr">❯ </span><span class="typed" data-cue="type" data-at="5.4">dotfiles</span></div>
+    </div>
+    <div data-at="6.3">
+      <p>On branch main</p>
+      <p>Your branch is up to date with 'origin/main'.</p>
+      <p class="gap"></p>
+      <p>nothing to commit, working tree clean</p>
+    </div>
+    <div data-at="7.0">
+      <div class="pr"><span class="s2">╭─</span><span class="mv"> michael </span><span class="s2">│</span><span class="bl"> &#xf07b; ~/dotfiles </span><span class="s2">│</span><span class="ye"> &#xe0a0; main </span><span class="fill"></span></div>
+      <div class="pr"><span class="s2">╰─</span><span class="gr">❯ </span></div>
+    </div>
+  </div>
+</div></div></div>
+<script src="_timeline.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Synthetic demo of NutriPlan with the tokens of src/styles/tokens.css. The meals are the
+     fictional demo day of src/constants/demo.ts; the client and the chat are invented. -->
+<html lang="es" data-loop="8" data-poster="4.4">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+.app {
+  --accent: #12715B; --accent-deep: #0C5A48; --tint: #E4F0EB; --tint2: #F1F7F4; --bg: #F5F7F6; --surface: #FFFFFF; --text: #14211C; --muted: #52655D; --err: #B3261E;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.top { padding: 48px 18px 10px; }
+.top small { color: var(--muted); font-size: 13px; } .top h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.ringcard { margin: 6px 16px 12px; padding: 14px; border-radius: 18px; background: var(--surface); display: flex; gap: 14px; align-items: center; box-shadow: 0 1px 2px rgb(20 33 28 / 0.06), 0 6px 16px -8px rgb(20 33 28 / 0.18); }
+.ring { position: relative; width: 84px; height: 84px; flex: none; }
+.ring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bgc { stroke: var(--tint); }
+.ring .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 213.6; stroke-dashoffset: 128.2; animation: ring var(--T) infinite; }
+@keyframes ring { 0%, 36% { stroke-dashoffset: 128.2; } 40%, 94% { stroke-dashoffset: 85.4; animation-timing-function: ease-in-out; } 99%, 100% { stroke-dashoffset: 128.2; } }
+.pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 21px; font-weight: 800; color: var(--accent-deep); }
+.flip { position: relative; display: inline-block; height: 26px; width: 52px; overflow: hidden; text-align: center; }
+.flip span { position: absolute; left: 0; right: 0; line-height: 26px; }
+.flip .b { transform: translateY(100%); }
+.ringcard b { display: block; font-size: 15px; } .ringcard small { color: var(--muted); font-size: 13px; }
+.meals { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.meal { display: grid; grid-template-columns: 1fr 34px; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgb(20 33 28 / 0.06); }
+.meal small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.meal span.n { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.chk { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #b9c8c1; display: grid; place-items: center; }
+.chk svg { width: 16px; height: 16px; }
+.chk.on { background: var(--accent); border-color: var(--accent); }
+.chk.anim { animation: chk var(--T) infinite; } .chk.anim svg { opacity: 0; animation: chkI var(--T) infinite; }
+@keyframes chk { 0%, 34% { background: transparent; border-color: #b9c8c1; transform: none; } 35% { transform: scale(0.88); } 37%, 94% { background: var(--accent); border-color: var(--accent); transform: none; } 99%, 100% { background: transparent; border-color: #b9c8c1; } }
+@keyframes chkI { 0%, 35% { opacity: 0; } 37%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
+.next { box-shadow: inset 0 0 0 2px var(--accent); }
+.skel { position: absolute; left: 16px; right: 16px; top: 220px; display: flex; flex-direction: column; gap: 8px; animation: skel var(--T) infinite; }
+.skel i { display: block; height: 58px; border-radius: 14px; background: linear-gradient(90deg, #e8eeeb, #f4f7f5, #e8eeeb); }
+@keyframes skel { 0%, 8% { opacity: 1; } 12%, 96% { opacity: 0; } 99%, 100% { opacity: 1; } }
+.meals { animation: content var(--T) infinite; }
+@keyframes content { 0%, 8% { opacity: 0; } 12%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+.snack { position: absolute; left: 14px; right: 14px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-radius: 12px; background: #14211C; color: #fff; font-size: 13.5px; transform: translateY(160%); animation: snack var(--T) infinite; }
+.snack b { color: #8fd6bf; font-weight: 700; }
+@keyframes snack { 0%, 38% { transform: translateY(160%); } 42%, 72% { transform: none; } 76%, 100% { transform: translateY(160%); } }
+
+/* Nutritionist side */
+.pro .top h1 { font-size: 19px; }
+.days { display: flex; gap: 6px; padding: 4px 16px 12px; }
+.days span { flex: 1; text-align: center; padding: 7px 0; border-radius: 10px; background: var(--surface); font-weight: 700; font-size: 12.5px; color: var(--muted); }
+.days span.on { background: var(--accent); color: #fff; }
+.slotp { margin: 0 16px 8px; padding: 11px 12px; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgb(20 33 28 / 0.06); }
+.slotp small { color: var(--muted); font-size: 12px; font-weight: 700; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.opt { padding: 4px 10px; border-radius: 999px; background: var(--tint2); color: var(--accent-deep); font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--tint); }
+.opt.def { background: var(--tint); }
+.opt.add { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px #c9d6d0; }
+.kinds { display: flex; gap: 6px; margin-top: 8px; opacity: 0; animation: kinds var(--T) infinite; }
+.kinds span { padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; background: var(--bg); color: var(--muted); }
+.kinds span.on { background: var(--accent); color: #fff; }
+@keyframes kinds { 0%, 14% { opacity: 0; } 17%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+.optnew { opacity: 0; transform: scale(0.8); animation: optnew var(--T) infinite; }
+@keyframes optnew { 0%, 30% { opacity: 0; transform: scale(0.8); } 33%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+.bubble { position: absolute; right: 16px; bottom: 26px; max-width: 76%; padding: 10px 13px; border-radius: 16px 16px 4px 16px; background: var(--accent); color: #fff; font-size: 13.5px; line-height: 1.4; opacity: 0; animation: bub var(--T) infinite; box-shadow: 0 6px 16px -6px rgb(20 33 28 / 0.35); }
+.bubble small { display: block; color: #cfe9df; font-size: 12px; margin-top: 2px; text-align: right; }
+.bubble.them { right: auto; left: 16px; bottom: 96px; border-radius: 16px 16px 16px 4px; background: var(--surface); color: var(--text); animation-name: bub2; }
+.bubble.them small { color: var(--muted); text-align: left; }
+@keyframes bub { 0%, 60% { opacity: 0; transform: translateY(10px); } 63%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes bub2 { 0%, 46% { opacity: 0; transform: translateY(10px); } 49%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="phone" style="left:340px"><div class="screen"><div class="app">
+  <header class="top"><small>Martes 9 de diciembre</small><h1>Hoy</h1></header>
+  <div class="ringcard">
+    <div class="ring"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34"/></svg>
+      <span class="pct"><span class="flip"><span class="a" data-cue="out" data-at="3.0">40 %</span><span class="b" data-cue="in" data-at="3.0">60 %</span></span></span></div>
+    <div><b>Próxima: almuerzo</b><small>14:00 · Bowl de quinoa, pollo asado y verduras</small></div>
+  </div>
+  <div class="skel"><i></i><i></i><i></i><i></i></div>
+  <div class="meals">
+    <div class="meal"><span><small>08:00 · Desayuno</small><span class="n">Tostadas de pan integral con aguacate y huevo</span></span><span class="chk on"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span></div>
+    <div class="meal"><span><small>11:00 · Media mañana</small><span class="n">Manzana y un puñado de almendras</span></span><span class="chk on"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span></div>
+    <div class="meal next"><span><small>14:00 · Almuerzo</small><span class="n">Bowl de quinoa, pollo asado y verduras</span></span><span class="chk anim"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span></div>
+    <div class="meal"><span><small>17:30 · Merienda</small><span class="n">Yogur natural con fresas</span></span><span class="chk"></span></div>
+    <div class="meal"><span><small>21:00 · Cena</small><span class="n">Merluza al horno con calabacín</span></span><span class="chk"></span></div>
+  </div>
+  <div class="snack">Almuerzo marcado <b>Deshacer</b></div>
+</div></div></div>
+
+<div class="phone" style="left:760px"><div class="screen"><div class="app pro">
+  <header class="top"><small>Plan semanal · cliente demo</small><h1>Editor de plan</h1></header>
+  <nav class="days"><span>L</span><span class="on">M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></nav>
+  <div class="slotp"><small>08:00 · DESAYUNO</small><div class="opts"><span class="opt def">Avena con plátano y nueces</span><span class="opt">Yogur natural con granola</span></div></div>
+  <div class="slotp"><small>14:00 · ALMUERZO</small><div class="opts"><span class="opt def">Bowl de quinoa y pollo</span><span class="opt optnew">Receta: ensalada de garbanzos</span><span class="opt add">+ opción</span></div>
+    <div class="kinds"><span>Alimento</span><span class="on">Receta</span><span>Texto libre</span></div></div>
+  <div class="slotp"><small>21:00 · CENA</small><div class="opts"><span class="opt def">Merluza al horno con calabacín</span></div></div>
+  <div class="bubble them">¿Puedo cambiar la merienda por fruta?<small>Cliente demo · 14:05</small></div>
+  <div class="bubble">Sí, una pieza mediana. Ya lo dejé en el plan.<small>leído</small></div>
+</div></div></div>
+
+<p class="demo-token craft"><i></i>Datos inventados · Invented data</p>
+<script src="_timeline.js"></script>
+</body>
+</html>

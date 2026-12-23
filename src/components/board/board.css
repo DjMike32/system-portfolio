@@ -1,0 +1,521 @@
+/* ── Tablero del jugador y mercado: cartón impreso sobre la mesa ── */
+
+.board,
+.market {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 7rem clamp(1rem, 4vw, 3rem) 6rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+@media (min-width: 1000px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+  .board__head {
+    grid-column: 1 / -1;
+  }
+}
+
+.board__title {
+  color: var(--color-stock);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.board__lead {
+  max-width: 60ch;
+  margin: 1rem 0 0;
+  color: rgb(243 241 236 / 0.84);
+  font-size: 1.125rem;
+}
+
+.market .board__head {
+  margin-bottom: 2.5rem;
+}
+
+/* Cartón con canto gris: la misma pieza física en tablero, loseta y mercado */
+.pboard,
+.feat,
+.market__sheet {
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 0 0 1px rgb(27 23 20 / 0.12),
+    0 3px 0 var(--color-chip),
+    0 5px 0 var(--color-chip-dark),
+    var(--shadow-lift);
+}
+
+/* ── Tablero ── */
+
+.pboard {
+  overflow: hidden;
+}
+
+.pboard__band {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem clamp(1.25rem, 3vw, 2.25rem);
+  background: var(--color-cobalt);
+  color: #fff;
+}
+
+.pboard__org {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.pboard__face {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem) 2rem;
+}
+
+.pboard__role {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+}
+
+.pboard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.6rem 0 0;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+.pboard__period {
+  color: var(--color-cobalt-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.pboard__summary {
+  max-width: 65ch;
+  margin: 1rem 0 0;
+  color: var(--color-ink);
+}
+
+.pboard__h,
+.track__title {
+  margin: 2.25rem 0 0.85rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pboard__stack,
+.langs__list,
+.market__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Track de turnos: casillas impresas, un mes cada una */
+.track {
+  margin-top: 2rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 10px;
+  background: var(--color-stock-shade);
+  box-shadow: inset 0 0 0 1px rgb(27 23 20 / 0.1);
+}
+
+.track__title {
+  margin-top: 0;
+}
+
+.track__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.track__path {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  gap: 1.35rem 4px;
+  margin: 0;
+  padding: 1.15rem 0 0;
+  list-style: none;
+}
+
+.track__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 4px;
+  background: var(--color-stock);
+  box-shadow: inset 0 0 0 1px rgb(27 23 20 / 0.2);
+  color: var(--color-ink-faint);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.track__cell.is-passed {
+  background: rgb(36 83 163 / 0.14);
+  color: var(--color-cobalt-deep);
+}
+
+.track__year {
+  position: absolute;
+  bottom: calc(100% + 0.2rem);
+  left: 0;
+  color: var(--color-cobalt-deep);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* Cubo de haya teñido de cobalto: salta de casilla en casilla */
+.track__marker {
+  position: absolute;
+  inset: 4px;
+  border-radius: 3px;
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.3), transparent 50%),
+    var(--color-cobalt);
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.28),
+    0 3px 5px -1px rgb(10 6 3 / 0.5);
+  animation: track-hop 220ms var(--ease-settle);
+}
+
+@keyframes track-hop {
+  from {
+    transform: translateY(-6px);
+  }
+}
+
+.track__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.track__n {
+  min-width: 2ch;
+  color: var(--color-cobalt);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+
+.track__unit {
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+/* Acciones: cajas de regla impresas con doble filete */
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules__box {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid rgb(36 83 163 / 0.4);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 3px var(--color-stock),
+    inset 0 0 0 4px rgb(36 83 163 / 0.16);
+}
+
+.rules__box p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.rules__pip {
+  margin-top: 0.32rem;
+}
+
+/* ── Loseta de logro e idiomas ── */
+
+.board__side {
+  display: grid;
+  gap: 2.25rem;
+  align-content: start;
+}
+
+.feat {
+  padding: 1.75rem 1.5rem 1.6rem;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1px rgb(27 23 20 / 0.12),
+    0 4px 0 var(--color-chip),
+    0 6px 0 var(--color-chip-dark),
+    var(--shadow-lift);
+  transform: rotate(-1.2deg);
+}
+
+.feat__wreath {
+  position: relative;
+  width: 9.5rem;
+  margin: 0 auto 1rem;
+  color: var(--color-maize-deep);
+}
+
+.feat__laurel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.feat__honor {
+  position: absolute;
+  inset: 0 0 0.4rem;
+  display: grid;
+  place-content: center;
+  color: var(--color-ink);
+  font: 800 1.15rem/1.05 var(--font-display);
+}
+
+.feat__degree {
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.feat__org {
+  margin: 0.5rem 0 0;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.feat__period {
+  margin: 0.4rem 0 0;
+  color: var(--color-cobalt-deep);
+}
+
+.langs__title {
+  margin-bottom: 0.9rem;
+  color: var(--color-stock);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ── Mercado ── */
+
+.market__sheet {
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.market__grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.market__grid thead th {
+  padding: 0 0.5rem 0.75rem;
+  border-bottom: 1.5px solid rgb(27 23 20 / 0.2);
+  color: var(--color-ink);
+  font: 700 1rem/1.2 var(--font-display);
+  text-align: left;
+}
+
+.market__level {
+  width: 1%;
+  padding: 1.05rem 1.25rem 1rem 0;
+  color: var(--color-ink);
+  font: 800 1.125rem/1.15 var(--font-display);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.market__grid td {
+  padding: 0.6rem 0.5rem;
+  vertical-align: top;
+}
+
+.market__grid tbody th,
+.market__grid tbody td {
+  border-bottom: 1px dashed rgb(27 23 20 / 0.18);
+}
+
+@media (min-width: 1100px) {
+  .market__grid tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.market__group {
+  display: none;
+}
+
+.market__lot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-lift, 180ms) var(--ease-lift);
+}
+
+.market__chip .token {
+  transition: box-shadow var(--duration-lift, 180ms) var(--ease-lift);
+}
+
+.market__chip:focus-visible {
+  border-radius: 999px;
+}
+
+.market__chip:hover,
+.market__chip[data-active] {
+  transform: translateY(-2px);
+}
+
+.market__chip[data-active] .token {
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    var(--shadow-lift);
+}
+
+.market__readout {
+  min-height: 8rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid rgb(27 23 20 / 0.2);
+  color: var(--color-ink);
+}
+
+.market__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  margin: 0;
+}
+
+.market__pick strong {
+  font: 800 1.3rem/1.1 var(--font-display);
+}
+
+.market__pick span,
+.market__idle {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+.market__used {
+  margin: 0.9rem 0 0.55rem;
+  color: var(--color-ink-soft);
+  font-weight: 700;
+}
+
+.market__readout > .tile {
+  margin-top: 0.9rem;
+}
+
+/* Móvil: cada nivel es una lista; el grupo se imprime sobre sus fichas */
+@media (max-width: 1099px) {
+  .market__grid,
+  .market__grid tbody,
+  .market__grid tr,
+  .market__grid th,
+  .market__grid td {
+    display: block;
+  }
+  .market__grid thead {
+    display: none;
+  }
+  .market__grid tbody tr + tr {
+    margin-top: 1.75rem;
+  }
+  .market__grid tbody .market__level {
+    width: auto;
+    padding: 0 0 0.5rem;
+    border-bottom: 1.5px solid rgb(27 23 20 / 0.2);
+    font-size: 1.375rem;
+  }
+  .market__grid tbody td {
+    padding: 0.7rem 0 0;
+    border: 0;
+  }
+  .market__grid td.is-empty {
+    display: none;
+  }
+  .market__group {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--color-ink-faint);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .market__lot {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  /* la lectura acompaña al dedo mientras se recorre la lista */
+  .market__readout {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    min-height: 0;
+    margin: 1.25rem calc(-1 * clamp(1rem, 2.5vw, 2rem)) calc(-1 * clamp(1rem, 2.5vw, 2rem));
+    padding: 1rem clamp(1rem, 2.5vw, 2rem) 1.1rem;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--color-stock);
+    box-shadow: 0 -8px 16px -10px rgb(10 6 3 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market__chip:hover,
+  .market__chip[data-active] {
+    transform: none;
+  }
+}

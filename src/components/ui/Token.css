@@ -1,0 +1,53 @@
+.token {
+  --wood: var(--color-wood);
+  --wood-ink: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.28), transparent 55%),
+    var(--wood);
+  color: var(--wood-ink);
+  font: 600 0.875rem/1.2 var(--font-body);
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 3px 8px -3px rgb(10 6 3 / 0.55);
+}
+
+.token:not(:has(.token__disc)) {
+  padding-left: 0.75rem;
+}
+
+.token__disc {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.1);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.token--commerce {
+  --wood: var(--color-carmine);
+  --wood-ink: #fff;
+}
+.token--core {
+  --wood: var(--color-cobalt);
+  --wood-ink: #fff;
+}
+.token--agents {
+  --wood: var(--color-maize);
+  --wood-ink: var(--color-ink);
+}
+.token--craft {
+  --wood: var(--color-jade);
+  --wood-ink: #fff;
+}
+.token--ink {
+  --wood: var(--color-ink);
+  --wood-ink: var(--color-stock);
+}

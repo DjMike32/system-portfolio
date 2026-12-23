@@ -1,0 +1,219 @@
+{
+  "id": "workspace-support-repos",
+  "name": "Workspace & tooling (dotfiles, presentations, documents, life, _misc)",
+  "paths": [
+    "/home/djmike/projects/dotfiles",
+    "/home/djmike/projects/presentations",
+    "/home/djmike/projects/documents",
+    "/home/djmike/projects/life",
+    "/home/djmike/projects/_misc"
+  ],
+  "kind": "devtool",
+  "status": "active",
+  "oneLinerEs": "Conjunto de repos de soporte: un entorno de terminal reproducible (dotfiles para WSL/Ubuntu), un generador de presentaciones por código, respaldos de configuración, un sistema personal de notas y utilidades sueltas.",
+  "oneLinerEn": "A set of supporting repos: a reproducible terminal environment (WSL/Ubuntu dotfiles), a code-driven slide-deck generator, config backups, a personal notes system, and miscellaneous utilities.",
+  "problemEs": "Reunir el tooling personal y de productividad de un ingeniero full-stack/DevOps: montar una máquina nueva con un solo comando, generar decks de producto reproducibles, respaldar configuraciones y organizar notas, manteniendo los secretos fuera del control de versiones.",
+  "problemEn": "Collect a full-stack/DevOps engineer's personal productivity tooling: stand up a new machine with one command, generate reproducible product decks, back up configs, and organize notes, while keeping secrets out of version control.",
+  "builtEs": [
+    "dotfiles: entorno de terminal reproducible para WSL2/Ubuntu con instalador idempotente de 534 líneas (install.sh), tema unificado Midnight Glass (base Tokyo Night), zsh+zinit, tmux (resurrect/continuum), Neovim con LSPs (Astro, Vue, TypeScript, Python, Tailwind, Lua), 7 agentes y 6 skills de opencode, y un diagrama de arquitectura interactivo generado con Archify 3.2.0 (docs/arquitectura.html).",
+    "presentations: generador de decks por código (generate-deck.mjs, 548 líneas) que construye con PptxGenJS un .pptx 16:9 de 12 diapositivas con notas del orador sobre el proyecto Mesa & Dados, e inyecta transiciones (fade, push, wipe, cover) editando el XML de las slides con JSZip.",
+    "documents: respaldo de consulta con copias de .zshrc, .tmux.conf y una config completa de Neovim (42 plugins fijados en lazy-lock.json) más apuntes; no es software ejecutable.",
+    "life: estructura de PKM en Markdown (inbox/ -> notas/ -> resumen/) pensada para ser procesada por agentes de Agent OS; las tres carpetas están vacías actualmente.",
+    "_misc: utilidades sueltas: un script bash de sondeo de endpoints HTTP (scan.sh), una captura de demo de Playwright (945x973 px) y un paquete npm residual (pnpm-stray); sin repositorio git."
+  ],
+  "builtEn": [
+    "dotfiles: reproducible WSL2/Ubuntu terminal environment with a 534-line idempotent installer (install.sh), a unified Midnight Glass theme (Tokyo Night based), zsh+zinit, tmux (resurrect/continuum), Neovim with LSPs (Astro, Vue, TypeScript, Python, Tailwind, Lua), 7 opencode agents and 6 skills, plus an interactive architecture diagram generated with Archify 3.2.0 (docs/arquitectura.html).",
+    "presentations: a code-driven deck generator (generate-deck.mjs, 548 lines) that builds a 12-slide 16:9 .pptx with speaker notes about the Mesa & Dados project using PptxGenJS, then injects transitions (fade, push, wipe, cover) by editing the slide XML with JSZip.",
+    "documents: a reference backup holding copies of .zshrc, .tmux.conf and a full Neovim config (42 plugins pinned in lazy-lock.json) plus notes; not runnable software.",
+    "life: a Markdown PKM structure (inbox/ -> notas/ -> resumen/) meant to be processed by Agent OS agents; all three folders are currently empty.",
+    "_misc: loose utilities: a bash HTTP endpoint-probing script (scan.sh), a Playwright demo screenshot (945x973 px) and a leftover npm package (pnpm-stray); no git repository."
+  ],
+  "hardPartsEs": [
+    "dotfiles/install.sh (534 líneas): instalador idempotente que respalda archivos existentes como *.bak-<timestamp>, soporta flags (--link-only, --no-packages, --skip-fonts, --skip-nvim) e instala Node/nvm, .NET SDK, Python+uv y CLIs globales (opencode, Supabase, Vercel, EAS) sin borrar configuraciones del usuario.",
+    "dotfiles/windows/glass.py (114 líneas): aplica acrílico + Mica y el esquema de color Midnight Glass al settings.json de Windows Terminal desde WSL, puenteando Windows y Linux.",
+    "presentations/generate-deck.mjs: post-procesado del .pptx abriendo el buffer con JSZip e insertando <p:transition> antes de <p:clrMapOvr> en ppt/slides/slideN.xml, algo que PptxGenJS no expone de forma nativa.",
+    "dotfiles: gestión de secretos fuera de git (~/.config/zsh/secrets.zsh creado con chmod 600 por el instalador y cargado por .zshenv; plantilla en zsh/secrets.example.zsh)."
+  ],
+  "hardPartsEn": [
+    "dotfiles/install.sh (534 lines): idempotent installer that backs up existing files as *.bak-<timestamp>, supports flags (--link-only, --no-packages, --skip-fonts, --skip-nvim) and installs Node/nvm, .NET SDK, Python+uv and global CLIs (opencode, Supabase, Vercel, EAS) without deleting user config.",
+    "dotfiles/windows/glass.py (114 lines): applies acrylic + Mica and the Midnight Glass color scheme to Windows Terminal's settings.json from WSL, bridging Windows and Linux.",
+    "presentations/generate-deck.mjs: post-processes the .pptx by opening the buffer with JSZip and inserting <p:transition> before <p:clrMapOvr> in ppt/slides/slideN.xml, which PptxGenJS does not expose natively.",
+    "dotfiles: secrets kept out of git (~/.config/zsh/secrets.zsh created with chmod 600 by the installer and loaded by .zshenv; template in zsh/secrets.example.zsh)."
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "dotfiles installer",
+        "role": "Instalador idempotente que enlaza configs, instala paquetes y aplica el tema Midnight Glass en WSL/Ubuntu y Windows Terminal",
+        "tech": "Bash, zsh, Python"
+      },
+      {
+        "name": "Archify diagram",
+        "role": "Diagrama de arquitectura interactivo del propio entorno dotfiles, como HTML estático",
+        "tech": "Archify 3.2.0 (HTML/CSS/JS autocontenido)"
+      },
+      {
+        "name": "deck generator",
+        "role": "Genera por código un .pptx de 12 diapositivas y le inyecta transiciones",
+        "tech": "Node.js ESM, PptxGenJS, JSZip"
+      },
+      {
+        "name": "config backup",
+        "role": "Copias de respaldo de zsh/tmux/Neovim y notas de consulta",
+        "tech": "dotfiles planos + lazy-lock.json"
+      },
+      {
+        "name": "life PKM",
+        "role": "Estructura de notas en Markdown (inbox->notas->resumen), vacía",
+        "tech": "Markdown"
+      },
+      {
+        "name": "_misc utils",
+        "role": "Scripts y medios sueltos sin repo",
+        "tech": "Bash, Node"
+      }
+    ],
+    "services": [
+      "GitHub (4 repos privados)",
+      "opencode (agentes y skills de IA, configurados en dotfiles/ai)",
+      "Claude Code (integrado en zsh, tmux y Neovim)"
+    ],
+    "dataFlow": "Son repos de soporte independientes, no una sola aplicación. En dotfiles, install.sh toma los archivos del repo, respalda los existentes como *.bak-<timestamp>, los enlaza en el HOME y aplica el tema (incl. glass.py sobre Windows Terminal vía WSL); docs/arquitectura.html documenta ese mismo grafo de forma interactiva. En presentations, generate-deck.mjs define en código 12 diapositivas, PptxGenJS produce un buffer .pptx y addTransitions() lo reabre con JSZip para inyectar transiciones antes de escribirlo a disco. documents y life son almacenamiento (respaldos y notas) sin proceso en ejecución. dotfiles, presentations, documents y life son repos privados en GitHub; _misc no está versionado."
+  },
+  "stack": [
+    "Bash",
+    "zsh (zinit)",
+    "tmux",
+    "Neovim (Lua)",
+    "starship",
+    "Python",
+    "Node.js (ESM)",
+    "PptxGenJS",
+    "JSZip",
+    ".NET SDK",
+    "WSL2/Ubuntu",
+    "Windows Terminal",
+    "opencode",
+    "Claude Code",
+    "GitHub"
+  ],
+  "facts": [
+    {
+      "label": "dotfiles commits",
+      "value": "10 commits, 2026-10-18 a 2026-12-05",
+      "evidence": "git -C /home/djmike/projects/dotfiles log"
+    },
+    {
+      "label": "dotfiles shell/config LOC",
+      "value": "2323 líneas en zsh/, tmux/, starship/ y bin/ (incl. sysupdate y sysclean) + 534 en install.sh",
+      "evidence": "find dotfiles/{zsh,tmux,starship,bin} -type f | xargs wc -l; wc -l dotfiles/install.sh"
+    },
+    {
+      "label": "dotfiles Neovim",
+      "value": "1071 líneas Lua, 30 plugins fijados en lazy-lock.json",
+      "evidence": "find dotfiles/nvim -name '*.lua' | xargs wc -l; dotfiles/nvim/lazy-lock.json"
+    },
+    {
+      "label": "Archify diagram",
+      "value": "docs/arquitectura.html, 14777 líneas, Archify 3.2.0",
+      "evidence": "wc -l dotfiles/docs/arquitectura.html; <meta name=\"generator\" content=\"archify 3.2.0\">"
+    },
+    {
+      "label": "opencode agents/skills",
+      "value": "7 agentes, 6 skills",
+      "evidence": "ls dotfiles/ai/opencode/agents dotfiles/ai/opencode/skills"
+    },
+    {
+      "label": "presentations",
+      "value": "1 commit (2026-10-25); generate-deck.mjs 548 líneas; .pptx de 12 diapositivas (64159 bytes)",
+      "evidence": "git log; wc -l generate-deck.mjs; stat mesa-y-dados-presentacion.pptx; presentations/README.md"
+    },
+    {
+      "label": "documents",
+      "value": "2 commits; respaldo de .zshrc, .tmux.conf y nvim (42 plugins en lazy-lock.json); no ejecutable",
+      "evidence": "git log; documents/README.md; documents/nvim/lazy-lock.json"
+    },
+    {
+      "label": "life",
+      "value": "1 commit; 3 carpetas (inbox/notas/resumen) vacías",
+      "evidence": "git log; ls life/*; life/README.md"
+    },
+    {
+      "label": "_misc",
+      "value": "sin git; scan.sh, playwright-demo.png (945x973), pnpm-stray",
+      "evidence": "git -C _misc log falla (not a git repository); ls _misc; file playwright-demo.png"
+    }
+  ],
+  "links": {
+    "repo": "git@github.com:DjMike32/dotfiles.git (también presentations, documents, life)",
+    "repoVisibility": "private",
+    "liveNeedsAuth": false
+  },
+  "visual": {
+    "brandColors": [
+      "#020617",
+      "#0B1220",
+      "#2563EB",
+      "#60A5FA",
+      "#FBBF24",
+      "#334155",
+      "#94a3b8"
+    ],
+    "fonts": [
+      "JetBrains Mono",
+      "FiraCode Nerd Font",
+      "Arial (deck)",
+      "Consolas (deck mono)"
+    ],
+    "logoPaths": [],
+    "mediaPaths": [
+      "/home/djmike/projects/dotfiles/docs/arquitectura.html",
+      "/home/djmike/projects/_misc/playwright-demo.png",
+      "/home/djmike/projects/presentations/mesa-y-dados-presentacion.pptx"
+    ],
+    "uiNotes": "La identidad visual más fuerte es el tema Midnight Glass (base Tokyo Night: acrílico + Mica, sin fondos sólidos) y el diagrama Archify oscuro (--bg #020617, grises slate #334155/#94a3b8, acento ámbar #fbbf24, tipografía JetBrains Mono). El deck Mesa & Dados usa una paleta navy #0B1220 / azul #2563EB y #60A5FA / oro #FBBF24 con formas vectoriales y tipografía Arial/Consolas."
+  },
+  "previewPlan": {
+    "strategy": "existing-media",
+    "url": "",
+    "steps": [
+      "Preview principal: abrir dotfiles/docs/arquitectura.html (diagrama Archify interactivo, oscuro, con JetBrains Mono) en un navegador headless y grabar un recorrido: carga, pan/zoom del grafo y hover sobre nodos. Revisar antes que no muestre rutas o nombres privados.",
+      "Preview secundario: renderizar el .pptx de presentations a imágenes/video (12 slides 16:9) como clip de 'producto y arquitectura'.",
+      "Complemento: usar playwright-demo.png (945x973) como still de apoyo.",
+      "Evitar grabar la terminal real en vivo salvo que se revise que no aparezcan tokens ni rutas privadas; el tema Midnight Glass se puede mostrar con una captura preparada."
+    ],
+    "notes": "Todo el material útil ya existe en disco; no hay sitio live. La mejor pieza animada es el diagrama Archify (interactivo) o el deck renderizado a video."
+  },
+  "sensitive": [
+    "_misc/scan.sh y _misc/resultados.txt: script de sondeo de endpoints HTTP contra un dominio de terceros y un puerto local, con salidas de respuesta guardadas. No mostrar el objetivo, el dominio ni los resultados.",
+    "documents/Devel.txt, documents/AGENT-OS.md y cualquier contenido de documents/ y life/ (notas personales): resumir solo a alto nivel, nunca reproducir.",
+    "~/.config/zsh/secrets.zsh: contiene tokens (GitHub/Supabase según README); nunca mostrar valores.",
+    "Los 4 repos son privados en GitHub; no publicar código ni rutas internas sin revisar."
+  ],
+  "connections": [
+    "dotfiles instala y configura el tooling (opencode, Claude Code, CLIs de Supabase/Vercel/EAS) que el autor usa en el resto de sus proyectos en /home/djmike/projects.",
+    "documents es un respaldo manual de configuraciones de zsh/tmux/nvim de las que dotfiles es la versión mantenida.",
+    "life depende de agentes de Agent OS (inbox-processor y life-planner, también presentes en dotfiles/ai/opencode/agents) para procesarse.",
+    "presentations documenta el proyecto e-commerce Mesa & Dados (Astro + Vue + Supabase), otro de los proyectos del workspace."
+  ],
+  "portfolioScore": 6,
+  "scoreReason": "Como grupo de repos de soporte no son un producto, pero muestran señales de DevOps/plataforma: un instalador Bash idempotente de 534 líneas con respaldos y flags, puente WSL<->Windows (glass.py), gestión de secretos fuera de git, un pipeline de decks que manipula el XML OOXML con JSZip, y tooling de IA (7 agentes/6 skills de opencode, Claude Code integrado). Baja el puntaje que documents/life son respaldos/notas casi vacíos y _misc no está versionado; el valor está concentrado en dotfiles.",
+  "timeline": {
+    "commits": 14,
+    "firstCommit": "2026-10-18",
+    "lastCommit": "2026-12-05"
+  },
+  "corrections": [
+    "dotfiles commits: 9 -> 10 (new commit on 2026-12-05); lastCommit 2026-12-04 -> 2026-12-05; total commits 13 -> 14.",
+    "install.sh line count: 533 -> 534 (wc -l).",
+    "dotfiles shell LOC: ~1942 -> 2323 (zsh/tmux/starship/bin incl. sysupdate/sysclean).",
+    "Neovim plugin count: dotfiles/nvim/lazy-lock.json pins 30 plugins, not 42; 42 is the documents/ backup.",
+    "Removed the bank domain name from connections and sensitive (privacy) and dropped the speculative 'security work' connection.",
+    "Archify uiNotes: blue accents not found in arquitectura.html; described verified colors (#020617, slate, amber #fbbf24) and attributed blue/navy to the deck.",
+    "Removed 'Astro/Vue (LSP targets)' from stack (they are LSP targets, not used tech) and listed the LSPs in the dotfiles bullet instead.",
+    "Added verified details: deck speaker notes and transition types, installer global CLIs (opencode, supabase, vercel, eas-cli), chmod 600 done by installer.",
+    "services: dropped GitHub account name from the services entry (still in links.repo); private visibility confirmed via gh repo view for all 4 repos.",
+    "_misc pnpm-stray described as leftover npm package (contains package-lock.json, not a pnpm lockfile).",
+    "Removed the non-schema 'command' field."
+  ]
+}

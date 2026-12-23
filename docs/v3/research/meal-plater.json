@@ -1,0 +1,157 @@
+{
+  "id": "meal-plater",
+  "name": "MealGoal (Meal Plater)",
+  "paths": ["/home/djmike/projects/meal-plater"],
+  "kind": "mobile-app",
+  "status": "active",
+  "oneLinerEs": "App móvil con Expo/React Native para armar desayuno, almuerzo y cena en un plato 2.5D animado con Skia, con conteo de calorías y macros, fotos de la comida real y grupos para compartir platos, sobre Supabase con RLS.",
+  "oneLinerEn": "Expo/React Native app for building breakfast, lunch and dinner on an animated 2.5D Skia plate, with live calorie and macro counts, photos of the real meal and groups for sharing dishes, backed by Supabase with RLS.",
+  "problemEs": "Planificar y registrar lo que se come suele ser tedioso. MealGoal lo hace casi un juego de cocina: eliges el tiempo de comida (y una bebida aparte), divides el plato en 1 a 8 porciones y llenas cada hueco tocando o arrastrando ingredientes de un catálogo hondureño de 139 alimentos. La app suma kcal, proteínas y carbohidratos en vivo, permite un plato y una bebida por tiempo y día en un calendario, y lo comparte como imagen o receta con familia y amigos dentro de grupos privados.",
+  "problemEn": "Planning and logging meals is usually tedious. MealGoal turns it into something close to a cooking game: you pick the meal (plus a separate drink), split the plate into 1 to 8 portions and fill each slot by tapping or dragging ingredients from a 139-item Honduran food catalog. The app adds up kcal, protein and carbs live, allows one dish and one drink per meal per day on a calendar, and shares the result as an image or a text recipe with family and friends in private groups.",
+  "builtEs": [
+    "Rutas con Expo Router (rutas tipadas): login y registro, pestañas Inicio, Crear plato, Grupos y Perfil, detalle de plato /dish/[id], edición de perfil y una ruta de desarrollo para la cocina (src/app/)",
+    "'Cocina viva': plato en perspectiva 2.5D dibujado con Skia (sectores, montículos, sombras, gradientes), ingredientes que vuelan en arco y aterrizan con squash & stretch, partículas, arrastrar y soltar con Gesture Handler, píldora de cantidad y porciones animadas (src/components/kitchen/PlateStage.tsx, FlyLayer.tsx, DragGhost.tsx, QtyPill.tsx)",
+    "Licuadora para bebidas: los ingredientes caen en el vaso, se mezclan los colores con agitación y botón de encendido; animación de servir con sonidos (BlenderStage.tsx, ServeAnimation.tsx, geometry.ts blendColors)",
+    "Efectos de sonido sintetizados con un script propio en Python (sin licencias de terceros), que respetan el modo silencio, y vibración háptica por evento con fallback silencioso (scripts/gen-sfx.py, kitchen/sfx.ts, kitchen/motion.ts)",
+    "Catálogo de 139 ingredientes hondureños (baleadas, nacatamal, sopa de caracol, horchata...) con kcal y macros por porción, charola virtualizada, ingredientes propios del usuario y 'refri' para guardar favoritos (src/data/ingredients.ts, src/components/plate/IngredientTray.tsx, src/components/plate/CustomIngredientModal.tsx, src/components/kitchen/Fridge.tsx)",
+    "Menú por fecha con calendario: un plato y una bebida por tiempo de comida y día, garantizado con índice único en la BD; total de kcal del día y racha de días seguidos cocinando (src/components/clay/CalendarSheet.tsx, lib/streak.ts, schema.sql mp_plates_slot_uniq)",
+    "Grupos: crear con código MP-XXXX, unirse, salir, borrar, feed de platos recientes de los miembros y ficha de miembro; cada plato elige alcance personal o de grupo (groups.tsx, lib/groups.ts, listGroupPlates y setPlateScope en lib/api.ts)",
+    "Compartir: captura de la tarjeta del plato como PNG (los emojis se dibujan dentro del lienzo Skia para que salgan en la imagen), con Web Share API y descarga como fallback en web, o receta en texto (lib/share.ts, ServedView.tsx)",
+    "Fotos de la comida real con cámara o galería: recodificación a JPEG de 1600 px y subida multipart nativa a Supabase Storage en carpetas por usuario (uploadPlatePhoto en lib/api.ts)",
+    "Corre también en web con react-native-web: CanvasKit (WASM) se carga de forma diferida y mientras tanto se muestra un plato estático (SkiaPlate.web.tsx)",
+    "Builds Android con EAS (perfiles development/preview APK/production) para distribuir la beta (eas.json, docs/release/beta-android.md)"
+  ],
+  "builtEn": [
+    "Expo Router screens with typed routes: login and sign-up, Home, Create dish, Groups and Profile tabs, dish detail /dish/[id], profile editing and a dev route for the kitchen (src/app/)",
+    "'Living kitchen': a 2.5D tilted plate drawn with Skia (sectors, food mounds, shadows, gradients), ingredients that fly in an arc and land with squash and stretch, particles, drag and drop via Gesture Handler, a quantity pill and animated portion changes (src/components/kitchen/PlateStage.tsx, FlyLayer.tsx, DragGhost.tsx, QtyPill.tsx)",
+    "Blender for drinks: ingredients drop into the jar, colors are mixed with a shake and a power button; serve animation with sound (BlenderStage.tsx, ServeAnimation.tsx, geometry.ts blendColors)",
+    "Sound effects synthesized by the project's own Python script (no third-party licenses) that respect silent mode, plus per-event haptics that fail silently when unsupported (scripts/gen-sfx.py, kitchen/sfx.ts, kitchen/motion.ts)",
+    "139-item Honduran food catalog (baleadas, nacatamal, conch soup, horchata...) with kcal and macros per portion, a virtualized tray, user-defined ingredients and a 'fridge' for saved favorites (src/data/ingredients.ts, src/components/plate/IngredientTray.tsx, src/components/plate/CustomIngredientModal.tsx, src/components/kitchen/Fridge.tsx)",
+    "Date-based menu with a calendar: one dish and one drink per meal per day, enforced by a unique index in the database; daily kcal total and a cooking streak (src/components/clay/CalendarSheet.tsx, lib/streak.ts, schema.sql mp_plates_slot_uniq)",
+    "Groups: create with an MP-XXXX code, join, leave, delete, a feed of members' recent dishes and member cards; each dish is scoped personal or group (groups.tsx, lib/groups.ts, listGroupPlates and setPlateScope in lib/api.ts)",
+    "Sharing: captures the dish card as a PNG (emojis are drawn inside the Skia canvas so they appear in the image), using the Web Share API with a download fallback on web, or as a text recipe (lib/share.ts, ServedView.tsx)",
+    "Photos of the real meal from camera or gallery: re-encoded to 1600 px JPEG and uploaded with native multipart to Supabase Storage in per-user folders (uploadPlatePhoto in lib/api.ts)",
+    "Also runs on web through react-native-web: CanvasKit (WASM) is lazy-loaded and a static plate is shown meanwhile (SkiaPlate.web.tsx)",
+    "Android builds with EAS (development / preview APK / production profiles) for the beta (eas.json, docs/release/beta-android.md)"
+  ],
+  "hardPartsEs": [
+    "Seguridad multiusuario en Postgres: RLS activado en las 7 tablas mp_* con 23 políticas distintas (20 en tablas mp_* y 3 en storage.objects); los platos, sus porciones y sus registros de foto solo son visibles para su dueño o para miembros del grupo cuando share_scope = 'grupo'; helpers SECURITY DEFINER (is_group_member, is_member_of, shares_group_with) para evitar recursión entre políticas, con search_path fijo y EXECUTE revocado a anon en las RPC de grupos (supabase/schema.sql)",
+    "RPCs create_group / join_group en plpgsql: validación de nombre, códigos de 4 caracteres con alfabeto sin ambigüedades y reintento ante unique_violation; según el inventario, en producción tienen throttle de 10 fallos cada 10 min y límites de grupos (supabase/schema.sql, docs/migracion/inventario-supabase.md)",
+    "Optimización de RLS para escalar: auth.uid() envuelto en (select ...) en las políticas de tablas para que se evalúe una sola vez por consulta, más índices sobre las FKs indicadas por el advisor de rendimiento (supabase/schema.sql)",
+    "Migraciones idempotentes y seguras: un borrado único que solo corre si la columna kind todavía no existe, y una carga del catálogo que solo inserta los que faltan; se evita a propósito un CHECK con current_date porque se volvería una 'bomba de tiempo' (supabase/schema.sql)",
+    "Animación en el hilo de UI: shared values de Reanimated 4 y worklets (scheduleOnRN) que mueven el lienzo Skia; geometría pura marcada como 'worklet' (sectores en elipse, detección de golpe con margen, arcos de vuelo, mezcla de colores); el arrastre se activa tras una pulsación de 90 ms (kitchen/geometry.ts, DragGhost.tsx, FlyLayer.tsx, docs/superpowers/specs/2026-11-18-comida-y-bebida-design.md)",
+    "Self-check sin framework: script en Node con 21 aserciones sobre la geometría de la cocina y sobre el catálogo (nombres únicos y, para alimentos de 40 kcal o más, kcal coherentes con 4·P + 4·C + 9·G dentro de un 35 %) (scripts/selfcheck-kitchen.mts, npm run selfcheck)",
+    "Subida de fotos multiplataforma: el fetch 'winter' de Expo (documentado en el código para SDK 57) rechaza el FormData estilo React Native, así que en nativo se usa File.upload() de expo-file-system después de recodificar HEIC o imágenes enormes a JPEG; en web, FormData con Blob (lib/api.ts)",
+    "Diseño documentado antes de programar: spec con metas, no-metas y anti-metas (nada de animación en reposo, sin Modal + Reanimated en Android) y restricciones como respetar 'reducir movimiento', con comparación de Skia contra react-three-fiber/expo-gl antes de elegir (docs/superpowers/specs/2026-11-17-cocina-viva-design.md)"
+  ],
+  "hardPartsEn": [
+    "Multi-tenant security in Postgres: RLS enabled on all 7 mp_* tables with 23 distinct policies (20 on mp_* tables, 3 on storage.objects); dishes, their portions and their photo records are visible only to the owner, or to group members when share_scope = 'grupo'; SECURITY DEFINER helpers (is_group_member, is_member_of, shares_group_with) avoid recursion between policies, with a pinned search_path and EXECUTE revoked from anon on the group RPCs (supabase/schema.sql)",
+    "create_group / join_group RPCs in plpgsql: name validation, 4-character codes from an unambiguous alphabet, retry on unique_violation; per the inventory doc, the production versions also throttle to 10 failures per 10 minutes and cap group counts (supabase/schema.sql, docs/migracion/inventario-supabase.md)",
+    "RLS tuned to scale: auth.uid() wrapped in (select ...) in the table policies so it is evaluated once per query, plus FK indexes flagged by the performance advisor (supabase/schema.sql)",
+    "Idempotent, safe migrations: a one-time wipe that runs only if the kind column does not exist yet, and a catalog load that inserts only missing items; a CHECK on current_date is deliberately avoided because it would become a time bomb (supabase/schema.sql)",
+    "UI-thread animation: Reanimated 4 shared values and worklets (scheduleOnRN) drive the Skia canvas; pure geometry marked as 'worklet' (ellipse sectors, hit-testing with a margin, flight arcs, color blending); drag activates after a 90 ms long press (kitchen/geometry.ts, DragGhost.tsx, FlyLayer.tsx, docs/superpowers/specs/2026-11-18-comida-y-bebida-design.md)",
+    "Framework-free self-check: a Node script with 21 assertions covering kitchen geometry and the catalog (unique names, and for items of 40 kcal or more, kcal within 35% of 4P + 4C + 9F) (scripts/selfcheck-kitchen.mts, npm run selfcheck)",
+    "Cross-platform photo upload: Expo's 'winter' fetch (noted in the code for SDK 57) rejects React Native-style FormData, so native uses expo-file-system File.upload() after re-encoding HEIC or very large images to JPEG; web uses FormData with a Blob (lib/api.ts)",
+    "Design written down before coding: a spec with goals, non-goals and anti-goals (no idle animation, no Modal + Reanimated on Android) and constraints such as honoring reduce-motion, with a comparison of Skia against react-three-fiber/expo-gl before choosing (docs/superpowers/specs/2026-11-17-cocina-viva-design.md)"
+  ],
+  "architecture": {
+    "components": [
+      {"name": "Mobile/web client", "role": "Expo Router app with session redirect, tabs, kitchen and groups screens; runs on Android, iOS and web", "tech": "Expo SDK 58, React Native 0.88, React 19.3, TypeScript, react-native-web"},
+      {"name": "Kitchen engine", "role": "2.5D plate and blender rendering, flight, drag and serve animations, SFX and haptics", "tech": "@shopify/react-native-skia, Reanimated 4, react-native-worklets, Gesture Handler, expo-audio, expo-haptics"},
+      {"name": "Data layer", "role": "CRUD for dishes, ingredients, photos, profile and groups; session context", "tech": "supabase-js (src/lib/api.ts, src/lib/groups.ts, src/hooks/useAuth.tsx)"},
+      {"name": "Supabase Postgres", "role": "mp_* tables with RLS, SECURITY DEFINER helpers, group RPCs, new-user profile trigger", "tech": "PostgreSQL / plpgsql (supabase/schema.sql)"},
+      {"name": "Supabase Auth", "role": "Email + password sign-up with email confirmation", "tech": "Supabase Auth"},
+      {"name": "Supabase Storage", "role": "mp-photos bucket for real meal photos, writes limited to the user's own folder", "tech": "Supabase Storage"},
+      {"name": "EAS Build", "role": "Cloud builds for the Android beta APK and production", "tech": "Expo Application Services"}
+    ],
+    "services": ["Supabase (Auth, Postgres, Storage)", "Expo EAS Build"],
+    "dataFlow": "The user signs in through Supabase Auth and the root route redirects by session. On the Create tab, the kitchen engine draws the plate or blender with Skia and animates every tap or drag on the UI thread, while totals are computed locally from the catalog (the database, with src/data/ingredients.ts as a local fallback). Saving writes an mp_plates row (date, meal, kind, scope) plus one mp_plate_portions row per slot through supabase-js; RLS and a unique index enforce ownership and one dish/drink per meal per day. Photos are re-encoded on device and uploaded to the mp-photos bucket under the user's id, then linked in mp_plate_photos. Groups are created and joined through SECURITY DEFINER RPCs, and group members read shared dishes through the select policies. Sharing captures the served plate as a PNG and hands it to the native share sheet or the Web Share API."
+  },
+  "stack": [
+    "Expo SDK 58", "React Native 0.88", "React 19.3", "TypeScript 6", "Expo Router (typed routes)", "React Compiler",
+    "@shopify/react-native-skia 2.14", "react-native-reanimated 4.7", "react-native-worklets", "react-native-gesture-handler 3.3",
+    "react-native-svg", "react-native-view-shot", "expo-audio", "expo-haptics",
+    "expo-image-picker / image-manipulator / file-system / media-library / sharing", "react-native-web",
+    "Supabase (supabase-js 2, Postgres, RLS, plpgsql, Storage, Auth)", "EAS Build", "Python (SFX synthesis)", "ESLint (eslint-config-expo)"
+  ],
+  "facts": [
+    {"label": "Commits", "value": "42 (all by DjMike32)", "evidence": "git rev-list --count --all; git log --all --format=%an"},
+    {"label": "Active period", "value": "2026-10-07 to 2026-11-19", "evidence": "git log first/last commit dates"},
+    {"label": "Version", "value": "0.10.0", "evidence": "package.json, app.json"},
+    {"label": "Open PR", "value": "PR #1 'Cocina viva, comida + bebida por tiempo y catálogo Honduras': +5,941 / -3,299, open", "evidence": "gh pr view 1 -R DjMike32/MealGoal"},
+    {"label": "Source LOC", "value": "~7,580 TSX + ~1,740 TS in src (9,321 total in src), 702 SQL, 49 Python, 41 self-check", "evidence": "wc -l over src, scripts, supabase"},
+    {"label": "Database", "value": "7 mp_* tables in schema.sql (8 in production, incl. mp_join_attempts), 23 distinct RLS policies (20 on mp_* tables + 3 on storage.objects), 6 SECURITY DEFINER functions, 1 storage bucket", "evidence": "supabase/schema.sql; docs/migracion/inventario-supabase.md"},
+    {"label": "Screens", "value": "10 route files (login, sign-up, 4 tabs, dish detail, profile edit, dev kitchen, redirect) + 3 layouts", "evidence": "src/app/"},
+    {"label": "Ingredient catalog", "value": "139 Honduran ingredients with per-portion macros", "evidence": "src/data/ingredients.ts; schema.sql catalog insert"},
+    {"label": "Tests", "value": "1 assertion-based self-check script (21 assert calls); no test framework, no CI workflow", "evidence": "scripts/selfcheck-kitchen.mts; no .github directory"},
+    {"label": "Kitchen module", "value": "17 files in src/components/kitchen (Skia stages, flight layer, drag, blender, serve, SFX, geometry)", "evidence": "src/components/kitchen/"}
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/MealGoal",
+    "repoVisibility": "private",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": ["#F3F7F3", "#FFFFFF", "#4CAF7D", "#2F855A", "#E9F5EC", "#1F2D25", "#7C8C82", "#9DB5A6", "#DFE8E1", "#E85D5D", "#F5A623", "#F5C842"],
+    "fonts": ["System default (no custom fonts loaded)", "Ionicons for icons"],
+    "logoPaths": [
+      "/home/djmike/projects/meal-plater/assets/images/icon.png",
+      "/home/djmike/projects/meal-plater/assets/images/splash-icon.png",
+      "/home/djmike/projects/meal-plater/assets/images/android-icon-foreground.png"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/meal-plater/docs/qa/plato-lleno.png",
+      "/home/djmike/projects/meal-plater/docs/qa/vaso-bebida.png",
+      "/home/djmike/projects/meal-plater/docs/qa/vaso-bebida-viewport.png",
+      "/home/djmike/projects/meal-plater/docs/qa/detalle-plato.png",
+      "/home/djmike/projects/meal-plater/docs/qa/estado-ahora.png",
+      "/home/djmike/projects/meal-plater/docs/qa/celebracion-guardado.png",
+      "/home/djmike/projects/meal-plater/docs/qa/ingrediente-propio-creado.png",
+      "/home/djmike/projects/meal-plater/docs/qa/dialogo-eliminar.png",
+      "/home/djmike/projects/meal-plater/docs/qa/foto-web-subida.png",
+      "/home/djmike/projects/meal-plater/docs/arquitectura.html"
+    ],
+    "uiNotes": "Claymorphism, not glass: white rounded surfaces with soft green-grey shadows (#9DB5A6), a white top highlight and a darker bottom border, large radii (14-36 px), green tab bar pills and bouncy buttons with haptics (src/theme/clay.ts). expo-glass-effect is in package.json but not imported anywhere in src. Image sizes: icon.png 1024x1024, splash-icon.png 512x512, android-icon-foreground.png 1024x1024; QA screenshots are 945x973 (plato-lleno, vaso-bebida, vaso-bebida-viewport, detalle-plato, estado-ahora) or 414x900 (the rest). docs/arquitectura.html is an interactive Archify architecture diagram. The QA screenshots come from the older SVG plate (v0.9) and were taken in a headless browser, so emojis render as empty boxes; they do not show the current Skia kitchen, so they are weak preview material. Video assets: none."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "Do not record the real app: it needs login and its database is shared with other apps that hold real user data.",
+      "Build a short web reproduction for the portfolio card: a tilted ellipse plate (PLATE_TILT 0.6) split into 4 sectors, with emoji ingredients flying in on an arc (arcPath) and landing with squash and stretch, following kitchen/geometry.ts and the SPRING/DUR constants in kitchen/motion.ts (fly 380 ms).",
+      "Second beat: a blender jar where three colored layers mix into one blended color (same idea as blendColors), then a serve pop.",
+      "Overlay a live counter for kcal / protein / carbs ticking up, using real catalog values (e.g. Baleada con todo 450 kcal, Pollo con tajadas 650 kcal) on the clay palette (#F3F7F3 background, #4CAF7D / #2F855A accents).",
+      "Optional, if he wants real footage: he records a screen capture on his Android phone in the 'Crear plato' tab with a demo account, then crops out the status bar and any profile or group names. Export a 6-8 s loop as WebM/MP4."
+    ],
+    "notes": "There is no public live URL (web output is 'single' but no deployment config was found), and the repo is private. The 1024x1024 icon works well as a poster frame."
+  },
+  "sensitive": [
+    "Contents of .env (EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY): not read; do not publish",
+    "Supabase project ref and the fact that it is shared with other apps (Mixed Games store, dental clinic, nutriplan): keep it out of public copy",
+    "User counts, object counts and auth details from docs/migracion/inventario-supabase.md",
+    "Real user data: dish photos in the mp-photos bucket (public-read bucket per schema.sql), profile names, nationalities, group names and join codes",
+    "EAS projectId and Expo owner account in app.json (low risk, but not needed)",
+    "Commit author email visible in git history"
+  ],
+  "connections": [
+    "Shares one Supabase cloud project (one auth.users table) with nutriplan (schema nutrition), mixedgames (store tables in public), dental-clinic-admin (schema dental) and migrations for aura-espanola and life-os; meal-plater tables use the mp_ prefix for that reason (README, docs/migracion/inventario-supabase.md)",
+    "docs/migracion/inventario-supabase.md plans a joint migration of meal-plater and nutriplan to self-hosted Supabase (Docker), and records a cross-app issue: the dental migration overwrote nutriplan's on_auth_user_created trigger",
+    "Thematic sibling of nutriplan (nutritionist/client diet plans); there is no shared table between them, only auth.users and storage"
+  ],
+  "portfolioScore": 7,
+  "scoreReason": "It is a real full-stack mobile product: a current Expo 58 / RN 0.88 stack, carefully written Supabase RLS with SECURITY DEFINER RPCs and idempotent migrations, cross-platform photo upload workarounds, and an unusually polished Skia + Reanimated animation engine driven by a written design spec. That shows both backend security thinking and frontend craft. Points off because the repo is private, there is no public demo, only one assertion script (no test suite or CI), schema.sql has drifted from production according to his own notes, and it is a solo side project on a shared Supabase instance with a short history (42 commits over about 6 weeks).",
+  "timeline": {"commits": 42, "firstCommit": "2026-10-07", "lastCommit": "2026-11-19"},
+  "corrections": [
+    "RLS policy count: 26 was the number of CREATE POLICY statements; 3 are redefinitions, so 23 distinct policies (20 on mp_* tables, 3 on storage.objects).",
+    "SECURITY DEFINER functions: 7 -> 6 (mp_handle_new_user, is_group_member, create_group, join_group, shares_group_with, is_member_of).",
+    "Photo visibility: RLS restricts mp_plate_photos rows, but the mp-photos bucket is public-read in schema.sql; reworded to 'photo records' and noted in sensitive.",
+    "'Grants revoked from anon' narrowed to EXECUTE on the group RPCs: schema.sql still grants is_group_member and shares_group_with to anon.",
+    "90 ms is the long-press activation delay for drag (DragGhost activateAfterLongPress(90), 2026-11-18 spec), not a measured response time; reworded and evidence added.",
+    "SDK 57 'winter' fetch note attributed to the code comment, since the project now runs Expo SDK 58.",
+    "Self-check kcal consistency check only applies to items with 40 kcal or more; added.",
+    "Spec compares Skia against react-three-fiber + expo-gl (not three.js/expo-gl); 'reduce motion' is a constraint, not an anti-goal; reworded.",
+    "Group feed: no 'Platos recientes' label found; reworded to a feed of members' recent dishes (listGroupPlates).",
+    "Fixed component paths: IngredientTray and CustomIngredientModal are in src/components/plate, CalendarSheet in src/components/clay.",
+    "logoPaths/mediaPaths reduced to bare existing paths; dimensions moved to uiNotes (android-icon-foreground.png is 1024x1024).",
+    "Catalog fact evidence: dropped unverified commit hash 3b56613; count re-verified as 139 entries in src/data/ingredients.ts."
+  ]
+}

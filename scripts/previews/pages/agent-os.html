@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- Synthetic demo of the Agent OS console with the palette and structure of public/index.html
+     (board, New task sheet, approval, ntfy push, Log/Diff). The demo-app project, the task and
+     every session are invented: no real session titles, paths, hostnames or models. -->
+<html lang="es" data-loop="9" data-poster="5.2">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+:root { --T: 9s; }
+.app {
+  --bg: #0d1117; --card: #161b22; --card2: #1c2330; --line: #2d333b; --text: #e6edf3; --muted: #9198a1;
+  --accent: #4493f8; --ok: #3fb950; --warn: #d29922; --err: #f85149; --appr: #a371f7;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif; font-size: 14px;
+}
+.mono { font-family: 'JetBrainsMono NFM', ui-monospace, monospace; }
+.hdr { display: flex; align-items: center; gap: 9px; padding: 46px 16px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.bot { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
+.bot::before { content: ''; width: 11px; height: 7px; border-radius: 2px; background: #0d1117; box-shadow: inset 3px 0 0 -1px var(--accent); }
+.hdr b { font-size: 16px; font-weight: 700; }
+.dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.plus { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 600; line-height: 1; animation: tap var(--T) infinite; }
+@keyframes tap { 0%, 6% { transform: none; filter: none; } 7.5% { transform: scale(0.9); filter: brightness(1.2); } 9%, 100% { transform: none; filter: none; } }
+.list { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.slot { height: 0; animation: grow var(--T) infinite; }
+@keyframes grow { 0%, 31% { height: 0; margin-top: -10px; } 34%, 93% { height: 92px; margin-top: 0; } 98%, 100% { height: 0; margin-top: -10px; } }
+.s { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; }
+.s .t { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.s b { font-size: 14px; font-weight: 700; }
+.s .m { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pill { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ok { color: var(--ok); background: rgb(63 185 80 / 0.14); }
+.wk { color: var(--accent); background: rgb(68 147 248 / 0.15); }
+.ap { color: var(--appr); background: rgb(163 113 247 / 0.16); }
+.go { margin-top: 10px; height: 34px; border-radius: 8px; background: var(--card2); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.new { position: absolute; left: 14px; right: 14px; top: 102px; opacity: 0; animation: newIn var(--T) infinite; border-color: var(--accent); }
+@keyframes newIn { 0%, 32% { opacity: 0; transform: translateY(-8px); } 35%, 93% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+.stack { position: relative; width: 132px; height: 20px; }
+.stack .pill { position: absolute; right: 0; top: 0; opacity: 0; }
+.stack .wk { animation: pWk var(--T) infinite; } .stack .ap { animation: pAp var(--T) infinite; } .stack .ok { animation: pOk var(--T) infinite; }
+@keyframes pWk { 0%, 34% { opacity: 0; } 35%, 51% { opacity: 1; } 51.5%, 64% { opacity: 0; } 64.5%, 77.5% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes pAp { 0%, 51% { opacity: 0; } 51.5%, 64% { opacity: 1; } 64.5%, 100% { opacity: 0; } }
+@keyframes pOk { 0%, 77.5% { opacity: 0; } 78%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+.sheet-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 16px 26px; transform: translateY(105%); animation: sheet var(--T) infinite; box-shadow: 0 -14px 30px rgb(0 0 0 / 0.5); }
+@keyframes sheet { 0%, 8.5% { transform: translateY(105%); } 12.5%, 29% { transform: none; animation-timing-function: cubic-bezier(.7,0,.84,0); } 32%, 100% { transform: translateY(105%); } }
+.scrim { position: absolute; inset: 0; z-index: 9; background: rgb(1 4 9 / 0.6); opacity: 0; animation: scrim var(--T) infinite; }
+@keyframes scrim { 0%, 8.5% { opacity: 0; } 12%, 29% { opacity: 1; } 32%, 100% { opacity: 0; } }
+.sheet-ui h3 { font-size: 15px; margin-bottom: 14px; }
+.lbl { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; margin: 10px 0 6px; }
+.field { height: 38px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); display: flex; align-items: center; padding: 0 11px; font-size: 13.5px; }
+.field.area { height: 64px; align-items: flex-start; padding-top: 9px; border-color: var(--accent); }
+.typed { white-space: nowrap; overflow: hidden; clip-path: inset(0 100% 0 0); animation: typed var(--T) infinite steps(30); }
+@keyframes typed { 0%, 13.5% { clip-path: inset(0 100% 0 0); } 26.5%, 93% { clip-path: inset(0 0 0 0); } 98%, 100% { clip-path: inset(0 100% 0 0); } }
+.row2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
+.b2 { height: 40px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; background: var(--card2); border: 1px solid var(--line); }
+.b2.pri { background: var(--accent); border-color: var(--accent); color: #fff; animation: tap2 var(--T) infinite; }
+@keyframes tap2 { 0%, 28% { transform: none; filter: none; } 29.2% { transform: scale(0.95); filter: brightness(1.2); } 30.5%, 100% { transform: none; filter: none; } }
+
+.push { position: absolute; left: 10px; right: 10px; top: 42px; z-index: 20; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 11px 12px; border-radius: 14px; background: #f3f4f6; color: #111827; box-shadow: 0 12px 26px rgb(0 0 0 / 0.55); transform: translateY(-150%); }
+.push i { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #317f6f; color: #fff; font-style: normal; font-weight: 800; font-size: 12px; }
+.push b { display: block; font-size: 13px; } .push span { font-size: 12.5px; color: #374151; }
+.push.p1 { animation: push1 var(--T) infinite; } .push.p2 { animation: push2 var(--T) infinite; }
+@keyframes push1 { 0%, 52% { transform: translateY(-150%); } 55%, 62% { transform: none; } 65%, 100% { transform: translateY(-150%); } }
+@keyframes push2 { 0%, 78% { transform: translateY(-150%); } 81%, 92% { transform: none; } 95%, 100% { transform: translateY(-150%); } }
+
+/* Detail phone */
+.dhead { padding: 46px 16px 12px; border-bottom: 1px solid var(--line); }
+.dhead b { font-size: 15px; } .dhead .m { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.tabs { display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.tabs span { position: relative; padding: 11px 0; color: var(--muted); font-weight: 700; font-size: 13.5px; }
+.tabs .log { animation: tabLog var(--T) infinite; } .tabs .diff { animation: tabDiff var(--T) infinite; }
+.tabs span::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); opacity: var(--on, 0); }
+@keyframes tabLog { 0%, 78% { color: var(--text); --on: 1; } 79%, 93% { color: var(--muted); --on: 0; } 98%, 100% { color: var(--text); --on: 1; } }
+@keyframes tabDiff { 0%, 78% { color: var(--muted); --on: 0; } 79%, 93% { color: var(--text); --on: 1; } 98%, 100% { color: var(--muted); --on: 0; } }
+@property --on { syntax: '<number>'; inherits: false; initial-value: 0; }
+.pane { position: absolute; left: 0; right: 0; top: 152px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+.logp { animation: logp var(--T) infinite; } .diffp { opacity: 0; animation: diffp var(--T) infinite; }
+@keyframes logp { 0%, 78% { opacity: 1; } 79%, 97% { opacity: 0; } 99%, 100% { opacity: 1; } }
+@keyframes diffp { 0%, 78% { opacity: 0; } 79%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+.ln { color: var(--muted); line-height: 1.5; }
+.ln em { font-style: normal; color: var(--text); }
+.ask { border: 1px solid var(--appr); border-radius: 12px; padding: 12px; background: rgb(163 113 247 / 0.08); }
+.ask b { color: var(--appr); font-size: 13px; } .ask p { margin: 6px 0 10px; color: var(--text); font-size: 12.5px; }
+.ask .r { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ask .r span { height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; background: var(--card2); border: 1px solid var(--line); }
+.ask .r .once { background: var(--appr); border-color: var(--appr); color: #fff; animation: tap3 var(--T) infinite; }
+@keyframes tap3 { 0%, 61.5% { transform: none; filter: none; } 62.5% { transform: scale(0.94); filter: brightness(1.2); } 63.5%, 100% { transform: none; filter: none; } }
+.askwrap { overflow: hidden; height: 0; opacity: 0; animation: askw var(--T) infinite; }
+@keyframes askw { 0%, 51% { height: 0; opacity: 0; } 53%, 63.5% { height: 118px; opacity: 1; } 66%, 100% { height: 0; opacity: 0; } }
+.f { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.f .add { color: var(--ok); } .f .del { color: var(--err); }
+.hunk { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+.hunk div { padding: 2px 10px; white-space: pre; }
+.hunk .a { background: rgb(63 185 80 / 0.12); color: #aff5b4; } .hunk .d { background: rgb(248 81 73 / 0.12); color: #ffdcd7; } .hunk .c { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="phone" style="left:340px"><div class="screen"><div class="app">
+  <header class="hdr"><span class="bot"></span><b>Agent OS</b><span class="dot"></span><span class="plus">+</span></header>
+  <div class="list">
+    <div class="slot"></div>
+    <div class="s"><div class="t"><b>Revisar dependencias</b><span class="pill ok">Listo</span></div><div class="m"><span class="mono">~/demo-api</span> · hace 12 min</div><div class="go">Ver / continuar</div></div>
+    <div class="s"><div class="t"><b>Escribir tests del parser</b><span class="pill ok">Listo</span></div><div class="m"><span class="mono">~/demo-cli</span> · hace 40 min</div><div class="go">Ver / continuar</div></div>
+    <div class="s"><div class="t"><b>Resumen diario</b><span class="pill ok">Listo</span></div><div class="m"><span class="mono">~/notas-demo</span> · programada 08:00</div><div class="go">Ver / continuar</div></div>
+  </div>
+  <div class="s new"><div class="t"><b>Añadir validación al formulario</b><span class="stack"><span class="pill wk">Trabajando</span><span class="pill ap">Esperando aprobación</span><span class="pill ok">Listo</span></span></div><div class="m"><span class="mono">~/demo-app</span> · ahora</div><div class="go">Ver / continuar</div></div>
+  <div class="scrim"></div>
+  <div class="sheet-ui">
+    <h3>Nueva tarea</h3>
+    <p class="lbl">PROYECTO</p><div class="field">demo-app</div>
+    <p class="lbl">INSTRUCCIÓN</p><div class="field area"><span class="typed">Añade validación al formulario de alta</span></div>
+    <div class="row2"><span class="b2">Cancelar</span><span class="b2 pri">Lanzar agente</span></div>
+  </div>
+  <div class="push p1"><i>ntfy</i><div><b>Aprobación pendiente</b><span>demo-app quiere editar src/lib/validate.ts</span></div></div>
+  <div class="push p2"><i>ntfy</i><div><b>Tarea terminada</b><span>demo-app · 3 archivos cambiados</span></div></div>
+</div></div></div>
+
+<div class="phone" style="left:760px"><div class="screen"><div class="app">
+  <header class="dhead"><b>Añadir validación al formulario</b><div class="m"><span class="mono">~/demo-app</span> · agente build</div></header>
+  <nav class="tabs"><span class="log">Log</span><span class="diff">Diff</span></nav>
+  <div class="pane logp">
+    <p class="ln" data-at="3.2">Leyendo <em class="mono">src/components/AltaForm.vue</em></p>
+    <p class="ln" data-at="3.8">Plan: reglas en <em class="mono">src/lib/validate.ts</em> y mensajes junto a cada campo.</p>
+    <p class="ln" data-at="4.3">Creando <em class="mono">tests/validate.test.ts</em></p>
+    <div class="askwrap"><div class="ask"><b>Permiso solicitado</b><p>Editar <span class="mono">src/lib/validate.ts</span></p><div class="r"><span class="once">Una vez</span><span>Siempre</span><span>Rechazar</span></div></div></div>
+    <p class="ln" data-at="5.9">Permiso concedido (una vez). Editando…</p>
+    <p class="ln" data-at="6.5">Tests: <em class="mono">12 passed</em></p>
+  </div>
+  <div class="pane diffp">
+    <div class="f"><span class="mono">src/lib/validate.ts</span><span class="mono add">+41</span></div>
+    <div class="f"><span class="mono">src/components/AltaForm.vue</span><span class="mono"><span class="add">+24</span> <span class="del">−3</span></span></div>
+    <div class="f"><span class="mono">tests/validate.test.ts</span><span class="mono add">+38</span></div>
+    <div class="hunk mono"><div class="c">@@ validate.ts @@</div><div class="a">+export function email(v: string) {</div><div class="a">+  return /^[^@\s]+@[^@\s]+$/.test(v)</div><div class="a">+}</div><div class="d">-// TODO: validar</div></div>
+  </div>
+</div></div></div>
+
+<p class="demo-token agents"><i></i>Datos inventados · Invented data</p>
+<script src="_timeline.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+{
+  "id": "videos",
+  "name": "Videos: estudio de tutoriales 3D generados por código",
+  "paths": [
+    "/home/djmike/projects/videos"
+  ],
+  "kind": "media-pipeline",
+  "status": "active",
+  "oneLinerEs": "Monorepo de video programático: un motor 3D propio sobre Remotion y Three.js produce tutoriales verticales de juegos de mesa con voz de ElevenLabs, subtítulos tipo karaoke y publicación en YouTube enlazada a la tienda Mixed Games.",
+  "oneLinerEn": "A programmatic video monorepo: a custom 3D engine built on Remotion and Three.js renders vertical board-game tutorials with ElevenLabs narration, karaoke-style captions and YouTube publishing wired back to the Mixed Games store.",
+  "problemEs": "La tienda de juegos de mesa Mixed Games y la tienda Aura Española necesitan videos cortos verticales (1080×1920) que expliquen cómo se juega cada producto o que muestren la tienda. Hacerlos a mano en un editor no escala. Aquí cada video es código: un guion por beats, una coreografía declarativa de cartas y cámara, voz generada y un render reproducible. Sacar un juego nuevo consiste en escribir el guion y su partida, no en editar video.",
+  "problemEn": "The Mixed Games board-game store and the Aura Española shop need short vertical videos (1080×1920) that explain how each product is played or walk through the store. Editing them by hand doesn't scale. Here every video is code: a beat-based script, a declarative card and camera choreography, generated narration and a reproducible render. Adding a new game means writing its script and its sample match, not editing footage.",
+  "builtEs": [
+    "studio-juegos: motor 3D (src/three) sobre Remotion 4 + Three.js con mesa, cartas, caja del juego, personajes con caras/emojis, manos, barajado riffle y abanicos de cartas (src/three/lib/*.ts, src/three/components/*.tsx); dados y peones en el tutorial de Deep Sea Adventure (src/games/deep-sea-adventure/tutorial/table3d.ts)",
+    "Cámara por planos con easing, órbita alrededor de la mesa, deriva, temblor de mano, roll, punto de enfoque para profundidad de campo y cortes secos (src/three/lib/camera.ts)",
+    "Capa de efectos: partículas, onda, destello, rastro, confeti, sellos, marcadores y rótulos con rebote (src/three/lib/fx.ts, marks.ts, choreo.ts, components/fxLayer.ts)",
+    "Postprocesado con la librería postprocessing: profundidad de campo, bloom, viñeta, grano y aberración cromática (src/three/components/Scene3D.tsx; commit 'Motor 3D: postprocesado')",
+    "Dos sets 3D: noche de juegos con mesa de roble oscuro bajo una lámpara (textura CC0 de Poly Haven) y una sala nocturna con mesa hexagonal de tapete verde (src/three/lib/set.ts, setSala.ts; public/three/LICENSES.md)",
+    "10 módulos de tutorial 3D en src/games (Cabo, Virus, Virus 2, Trio, Exploding Kittens, Taco Gato Cabra Queso Pizza, Deep Sea Adventure, Sushi Go, Clue Suspect, Flip 7), cada uno con script.ts, choreo.ts y choreo.test.ts; 9 ya renderizados",
+    "Serie '¿Sabías que?' de datos curiosos (src/sabias-que: pulpo, estornudo, cabra, reno) con un kit propio",
+    "Voz con la API de texto a voz con timestamps de ElevenLabs: los tiempos por carácter se convierten en tiempos por palabra para los subtítulos karaoke y solo se regeneran los beats cuyo texto cambió (studio-juegos/scripts/make-voice-tutorial.mjs)",
+    "Efectos de sonido sintetizados con código propio (make-sfx.mjs) y otros generados con ElevenLabs Sound Effects, normalizados a −1 dBFS de pico (make-sfx-eleven.mjs)",
+    "Render final en la GPU de Windows desde WSL: un script PowerShell sincroniza el código, renderiza con --gl=angle y devuelve el MP4 a WSL (studio-juegos/scripts/win/render-3d.ps1, sync.ps1)",
+    "Generador de miniaturas verticales con Pillow (studio-juegos/scripts/miniatura.py)",
+    "studio-tours: tour vertical de la tienda Aura Española capturado con Playwright (screenshots por fotograma y screencast por CDP), con una compra simulada cuyo POST de pedidos a Supabase se intercepta (studio-tours/scripts/capture-tour.mjs)",
+    "Publicación: subida a YouTube Data API v3 con el protocolo resumable y OAuth en loopback, más generación del SQL que escribe video_id/video_url en la tabla games de la tienda (scripts/youtube-upload.mjs, youtube.json, docs/youtube.md)",
+    "Skill de Claude Code 'tutorial-3d' que documenta la API del motor y el flujo guion → borrador sin voz → revisión → voz → render (.claude/skills/tutorial-3d/SKILL.md)"
+  ],
+  "builtEn": [
+    "studio-juegos: a 3D engine (src/three) on Remotion 4 + Three.js with table, cards, game box, characters with faces/emojis, hands, riffle shuffle and card fans (src/three/lib/*.ts, src/three/components/*.tsx); dice and pawns in the Deep Sea Adventure tutorial (src/games/deep-sea-adventure/tutorial/table3d.ts)",
+    "Shot-based camera with easing, orbit around the table, drift, handheld shake, roll, a focus point for depth of field and hard cuts (src/three/lib/camera.ts)",
+    "Effects layer: particles, shockwave, flash, trails, confetti, stamps, scoreboards and bouncing titles (src/three/lib/fx.ts, marks.ts, choreo.ts, components/fxLayer.ts)",
+    "Post-processing via the postprocessing library: depth of field, bloom, vignette, grain and chromatic aberration (src/three/components/Scene3D.tsx; commit 'Motor 3D: postprocesado')",
+    "Two 3D sets: game night on a dark oak table under a lamp (CC0 Poly Haven texture) and a night-time living room with a hexagonal green-felt table (src/three/lib/set.ts, setSala.ts; public/three/LICENSES.md)",
+    "10 3D tutorial modules in src/games (Cabo, Virus, Virus 2, Trio, Exploding Kittens, Taco Gato Cabra Queso Pizza, Deep Sea Adventure, Sushi Go, Clue Suspect, Flip 7), each with script.ts, choreo.ts and choreo.test.ts; 9 of them already rendered",
+    "'Did you know?' trivia shorts series (src/sabias-que: octopus, sneeze, goat, reindeer) with its own kit",
+    "Narration through the ElevenLabs text-to-speech-with-timestamps API: character timings become word timings for karaoke captions, and only beats whose text changed are regenerated (studio-juegos/scripts/make-voice-tutorial.mjs)",
+    "Sound effects synthesized in-house (make-sfx.mjs) plus others generated with ElevenLabs Sound Effects and peak-normalized to −1 dBFS (make-sfx-eleven.mjs)",
+    "Final renders on the Windows GPU from WSL: a PowerShell script syncs the code, renders with --gl=angle and copies the MP4 back to WSL (studio-juegos/scripts/win/render-3d.ps1, sync.ps1)",
+    "Vertical thumbnail generator built with Pillow (studio-juegos/scripts/miniatura.py)",
+    "studio-tours: a vertical tour of the Aura Española store captured with Playwright (per-frame screenshots and a CDP screencast), including a simulated checkout whose Supabase order POST is intercepted (studio-tours/scripts/capture-tour.mjs)",
+    "Publishing: uploads to YouTube Data API v3 using the resumable protocol and loopback OAuth, plus generated SQL that writes video_id/video_url into the store's games table (scripts/youtube-upload.mjs, youtube.json, docs/youtube.md)",
+    "A Claude Code skill, 'tutorial-3d', that documents the engine API and the workflow: script, voiceless draft, review, voice, render (.claude/skills/tutorial-3d/SKILL.md)"
+  ],
+  "hardPartsEs": [
+    "3D reproducible en Remotion: la cámara se calcula a partir del número de frame (planos interpolados) y el azar sale de un RNG con semilla (mulberry), con pruebas que verifican que el temblor, las partículas y el confeti son deterministas (src/three/lib/camera.ts, scene.ts, camera.test.ts, fx.test.ts, marks.test.ts)",
+    "Matemática de cámara: interpolación por órbita (ángulo, radio y altura) para no cruzar por encima de la mesa, con sentido forzado o el más corto, y un punto de partida que incluye la deriva y los movimientos aún en curso para evitar saltos (src/three/lib/camera.ts: orbitLerp)",
+    "Arnés de pruebas propio: esbuild empaqueta cada *.test.ts y lo corre con node --test; son 29 archivos con 152 casos que cubren cámara, coreografía, marcas 2D (redondeo exacto, eje y hacia arriba en pantalla, roll), barajado, efectos y la partida de cada tutorial (studio-juegos/scripts/test.mjs, src/**/*.test.ts)",
+    "Pipeline de voz que cuida los créditos: script.ts es la única fuente del texto, cada beat se compara palabra por palabra con el JSON de tiempos guardado y solo se llama a la API para los beats que cambiaron; envía previous_text/next_text para una entonación continua y opcionalmente iguala la sonoridad con loudnorm (VOICE_LUFS) (studio-juegos/scripts/make-voice-tutorial.mjs)",
+    "Puente WSL → GPU de Windows: en WSL los fotogramas de prueba usan el renderizador por software --gl=swangle, y el render final corre en Windows con ANGLE; el script documenta el ajuste de concurrencia (con el motor v2, 4 pestañas hicieron que un fotograma pasara de 30 s y abortara; con 1 pestaña, Cabo de 97 s tardó 2 h 23 min) (studio-juegos/scripts/win/render-3d.ps1, scripts/v3/mesa-stills.sh)",
+    "Captura web controlada: scroll con easing y un screenshot por fotograma a 1080×1920, un cursor inyectado y la ruta **/rest/v1/orders* de Supabase interceptada para que la compra de demostración no cree pedidos reales (studio-tours/scripts/capture-tour.mjs)",
+    "Subida a YouTube con OAuth de app de escritorio y refresh token guardado con permisos 600; guarda el manifiesto después de cada video para no duplicar si falla el siguiente y avisa cuando YouTube cambia la privacidad porque el proyecto no está auditado (scripts/youtube-upload.mjs)"
+  ],
+  "hardPartsEn": [
+    "Reproducible 3D in Remotion: the camera is computed from the frame number (interpolated shots) and randomness comes from a seeded mulberry RNG, with tests asserting that handheld shake, particles and confetti are deterministic (src/three/lib/camera.ts, scene.ts, camera.test.ts, fx.test.ts, marks.test.ts)",
+    "Camera math: orbit interpolation (angle, radius and height) so moves never cut across the table, with a forced or shortest direction, and each move starts from a state that already includes drift and any move still in progress, so there are no jumps (src/three/lib/camera.ts: orbitLerp)",
+    "Custom test harness: esbuild bundles each *.test.ts and runs it with node --test. 29 files and 152 cases cover the camera, choreography, 2D marks (exact rounding, world-up is screen-up, roll), shuffling, effects and each tutorial's match (studio-juegos/scripts/test.mjs, src/**/*.test.ts)",
+    "A voice pipeline that saves credits: script.ts is the single source of the text, each beat is compared word by word against the stored timing JSON, and the API is called only for beats that changed. It sends previous_text/next_text for continuous intonation and can normalize loudness with loudnorm (VOICE_LUFS) (studio-juegos/scripts/make-voice-tutorial.mjs)",
+    "WSL to Windows GPU bridge: in WSL, test stills use the --gl=swangle software renderer, while final renders run on Windows with ANGLE. The script documents concurrency tuning: on engine v2, 4 tabs pushed a single frame past 30 s and aborted, while 1 tab rendered the 97 s Cabo video in 2 h 23 min (studio-juegos/scripts/win/render-3d.ps1, scripts/v3/mesa-stills.sh)",
+    "Controlled web capture: eased scrolling with one screenshot per frame at 1080×1920, an injected cursor, and the Supabase **/rest/v1/orders* route intercepted so the demo checkout never creates real orders (studio-tours/scripts/capture-tour.mjs)",
+    "YouTube uploads with desktop-app OAuth and a refresh token stored with mode 600. The manifest is saved after each video so a later failure can't cause duplicates, and the script warns when YouTube overrides privacy because the project isn't audited (scripts/youtube-upload.mjs)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "studio-juegos",
+        "role": "Remotion project with the custom 3D engine (src/three), the older 2D video systems (src/engine, v2, v3) and 33 registered compositions for game tutorials, promos and trivia shorts",
+        "tech": "Remotion 4.0.543, React 19, Three.js 0.187, postprocessing 6.39.6, TypeScript"
+      },
+      {
+        "name": "Game modules (src/games/<slug>/tutorial)",
+        "role": "Per-game script.ts (beats and text), choreo.ts (declarative card and camera timeline) and choreo.test.ts",
+        "tech": "TypeScript"
+      },
+      {
+        "name": "Asset and voice scripts",
+        "role": "ElevenLabs TTS with word timings, synthesized and ElevenLabs SFX, card and piece generation, thumbnails",
+        "tech": "Node.js .mjs, Python (Pillow), ffmpeg/ffprobe"
+      },
+      {
+        "name": "Windows GPU render bridge",
+        "role": "Syncs the WSL repo to a Windows working copy, renders with --gl=angle and copies the MP4 back",
+        "tech": "PowerShell"
+      },
+      {
+        "name": "studio-tours",
+        "role": "Vertical tour of the Aura Española store built from Playwright captures, voice and music",
+        "tech": "Remotion, playwright-core 1.65.0, ElevenLabs, Python"
+      },
+      {
+        "name": "Publishing (scripts/youtube-upload.mjs + youtube.json)",
+        "role": "Manifest of final videos, YouTube upload, and SQL that links videos to the store's games table",
+        "tech": "Node.js (no dependencies), YouTube Data API v3, OAuth 2.0"
+      }
+    ],
+    "services": [
+      "ElevenLabs Text-to-Speech (with-timestamps, eleven_multilingual_v2)",
+      "ElevenLabs Sound Effects",
+      "YouTube Data API v3 (resumable upload)",
+      "Google OAuth 2.0",
+      "Supabase (store games table updated via generated SQL; Aura store orders endpoint intercepted during capture)",
+      "Poly Haven (CC0 texture)"
+    ],
+    "dataFlow": "For each game, the owner approves a beat script (proyectos/<slug>/tutorial-guion.md, mirrored in src/games/<slug>/tutorial/script.ts). choreo.ts turns the beats into a frame-indexed timeline of card moves, camera shots, effects and sounds, and Remotion renders it through the Three.js engine. Without voice, beat timing is estimated at 2.4 words/s. Once the draft is approved, make-voice-tutorial.mjs calls ElevenLabs only for changed beats and writes MP3 files plus word-timing JSON to public/voice/, which drive the beat lengths and karaoke captions. The final render runs on the Windows GPU through render-3d.ps1, and the MP4 goes to exports/juegos/ along with a Pillow thumbnail and a publishing description. youtube.json lists each export with its store slug; youtube-upload.mjs uploads entries with an empty id, saves the returned id, and emits UPDATE statements that set video_id/video_url in the Mixed Games games table on Supabase so the store can embed the video."
+  },
+  "stack": [
+    "Remotion 4.0.543 (@remotion/cli, @remotion/transitions, @remotion/noise)",
+    "React 19",
+    "Three.js 0.187",
+    "postprocessing 6.39.6",
+    "TypeScript",
+    "esbuild + node:test (custom test harness)",
+    "playwright-core 1.65.0 (studio-tours)",
+    "Node.js ESM scripts",
+    "Python 3 + Pillow",
+    "ffmpeg / ffprobe",
+    "PowerShell (Windows GPU render)",
+    "WSL2",
+    "ElevenLabs API",
+    "YouTube Data API v3",
+    "Supabase (target of generated SQL)"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "78 commits between 2026-11-17 and 2026-11-26",
+      "evidence": "git rev-list --count HEAD; git log --date=short"
+    },
+    {
+      "label": "Uncommitted work",
+      "value": "79 modified/untracked paths in progress, including Sushi Go tutorial changes, people3d.ts and Christmas sound-effect sketches dated 2026-12-04",
+      "evidence": "git status --short; studio-juegos/scripts/make-sfx-eleven.mjs"
+    },
+    {
+      "label": "Tests",
+      "value": "29 test files, 152 test cases",
+      "evidence": "find studio-juegos/src -name '*.test.ts'; grep -E '^\\s*(test|it)\\('; studio-juegos/scripts/test.mjs"
+    },
+    {
+      "label": "Source size",
+      "value": "~16,300 lines .ts, ~14,000 .tsx, ~1,180 .mjs, ~1,220 .py, ~120 .ps1, ~90 .sh (about 32.9k lines in the working tree)",
+      "evidence": "wc -l over studio-juegos/src, studio-juegos/scripts, studio-tours/src, studio-tours/scripts, scripts"
+    },
+    {
+      "label": "Remotion compositions",
+      "value": "33 <Composition> entries",
+      "evidence": "grep -c '<Composition' studio-juegos/src/Root.tsx"
+    },
+    {
+      "label": "3D tutorial modules",
+      "value": "10 games with script.ts + choreo.ts + choreo.test.ts (9 rendered; Flip 7 not exported yet)",
+      "evidence": "ls studio-juegos/src/games/*/tutorial; ls exports/juegos"
+    },
+    {
+      "label": "Finished exports",
+      "value": "9 3D tutorials (92-131 s each), 4 earlier 2D game videos (cabo, catan, trio, virus), 1 trivia short (estornudo, 52.8 s), 1 store tour (aura-espanola, 43.5 s); all 1080x1920 H.264",
+      "evidence": "ffprobe on /home/djmike/projects/videos/exports/**"
+    },
+    {
+      "label": "YouTube publishing state",
+      "value": "11 entries in youtube.json, all with an empty id (none uploaded through the manifest yet)",
+      "evidence": "youtube.json"
+    },
+    {
+      "label": "Output format",
+      "value": "Vertical 1080x1920 at 30 fps, captions band at 64% height, safe zones 250 px top / 400 px bottom",
+      "evidence": "studio-juegos/src/engine/theme.ts"
+    },
+    {
+      "label": "GPU render benchmark",
+      "value": "Cabo tutorial (97 s) rendered in 2 h 23 min with 1 tab on engine v2; with 4 tabs a frame went past 30 s and aborted",
+      "evidence": "studio-juegos/scripts/win/render-3d.ps1 comment"
+    }
+  ],
+  "links": {
+    "repoVisibility": "none",
+    "liveNeedsAuth": false
+  },
+  "visual": {
+    "brandColors": [
+      "#f4c34e",
+      "#4ade80",
+      "#e2574c",
+      "#3d6fd9",
+      "#fdf3e3",
+      "#1d1a14",
+      "#0d0906",
+      "#17545b",
+      "#071a1d"
+    ],
+    "fonts": [
+      "Nunito (video UI and captions)",
+      "Montserrat Black (thumbnails)"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/videos/studio-juegos/public/brand/mixedgames.png"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/videos/exports/juegos/cabo-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/deep-sea-adventure-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/sushi-go-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/exploding-kittens-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/trio-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/taco-gato-cabra-queso-pizza-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/virus-2-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/virus-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/clue-suspect-tutorial.mp4",
+      "/home/djmike/projects/videos/exports/juegos/trio.mp4",
+      "/home/djmike/projects/videos/exports/juegos/cabo.mp4",
+      "/home/djmike/projects/videos/exports/juegos/catan.mp4",
+      "/home/djmike/projects/videos/exports/juegos/virus.mp4",
+      "/home/djmike/projects/videos/exports/sabias-que/estornudo.mp4",
+      "/home/djmike/projects/videos/exports/tours/aura-espanola.mp4",
+      "/home/djmike/projects/videos/exports/juegos/cabo-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/deep-sea-adventure-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/sushi-go-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/exploding-kittens-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/trio-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/taco-gato-cabra-queso-pizza-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/virus-2-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/virus-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/juegos/clue-suspect-tutorial-miniatura.png",
+      "/home/djmike/projects/videos/exports/sabias-que/estornudo-miniatura.png"
+    ],
+    "uiNotes": "Vertical 9:16 videos (1080x1920; the 3D tutorials run 92-131 s, clue-suspect and estornudo at 33 fps, the rest at 30 fps). Warm game-night 3D look: a dark oak table under a hanging lamp, or a hexagonal green-felt table in a night-time living room. Rounded Nunito captions with word-by-word karaoke highlighting, bouncing 2D stamps and scoreboards, particles and confetti, plus bloom, vignette and grain. Thumbnails (1080x1920 PNG) show '¿CÓMO JUGAR / <GAME>?' in Montserrat Black over a radial glow from the game's color to near-black, with the game box in front."
+  },
+  "previewPlan": {
+    "strategy": "existing-media",
+    "steps": [
+      "Pick 3-4 of the rendered 3D tutorials (for example cabo-tutorial.mp4, deep-sea-adventure-tutorial.mp4, sushi-go-tutorial.mp4, exploding-kittens-tutorial.mp4).",
+      "Scrub each video to find a 4-6 s segment with a camera move or effect, then cut it with ffmpeg -ss <t> -t 5, scale to 540x960 and encode as muted H.264 and WebM (CRF around 28, no audio) to keep each loop small.",
+      "Optionally stitch the clips into one 15-20 s montage with crossfades, or show them as a phone-frame carousel on the portfolio card.",
+      "Use the matching *-tutorial-miniatura.png (1080x1920) resized to WebP as the poster image before the loop loads.",
+      "Overlay a short caption about the pipeline (script, choreography, ElevenLabs voice, GPU render) to show it is generated by code, not edited by hand."
+    ],
+    "notes": "Everything needed already exists as rendered MP4s in the gitignored exports/ folder. The repo is local only, with no live site. Avoid the aura-espanola tour clip if that store's content shouldn't be featured, and avoid long excerpts that reproduce third-party card art."
+  },
+  "sensitive": [
+    "Credential locations and names only: ELEVENLABS_API_KEY (~/.credentials/elevenlabs.env), YouTube OAuth client and refresh token (~/.credentials/youtube-client.json, youtube-token.json). Never show their contents.",
+    "The ElevenLabs voice ID chosen by the owner, hardcoded in studio-juegos/scripts/make-voice-tutorial.mjs",
+    "The Windows username in paths inside scripts/win/*.ps1, README.md and .claude/skills/tutorial-3d/SKILL.md (C:\\Users\\<user>\\projects\\trio-video)",
+    "Supabase project name and the generated SQL targeting the store's games table (docs/youtube.md)",
+    "Third-party game art (official cards and box art, the store owner's product photos) inside proyectos/ and public/: fine inside the finished videos, but don't present it as the developer's own artwork",
+    "proyectos/_referencias/*.mp4 are third-party reference clips; don't publish them",
+    "Voice sample folders (proyectos/*/voces-muestra/), which are gitignored"
+  ],
+  "connections": [
+    "mixedgames: the tutorials are made for the Mixed Games store. youtube.json maps each video to a slug in its games table, and youtube-upload.mjs --sql emits UPDATE statements for video_id/video_url in the store's Supabase database (docs/youtube.md). The brand logo is at studio-juegos/public/brand/mixedgames.png.",
+    "aura-espanola: studio-tours captures the Aura Española store (run locally at http://localhost:4321 by default) with Playwright and intercepts its Supabase orders endpoint. The final tour is exports/tours/aura-espanola.mp4 (studio-tours/scripts/capture-tour.mjs, aura-video-plan.md).",
+    "merge-balls: exports/merge-balls.mp4 (1080x1920, 99.9 s) sits in the gitignored exports/ folder, and its name matches the sibling project /home/djmike/projects/merge-balls. No code in this repo references it.",
+    "The repo consolidates two earlier projects, trio-video (now studio-juegos) and aura-video (now studio-tours), and keeps an unused alternative 3D engine in _archivo/video-studio (README.md)."
+  ],
+  "portfolioScore": 8,
+  "scoreReason": "An unusual, visually striking piece of real engineering: a custom frame-driven 3D animation engine on Remotion and Three.js, 152 unit tests over camera, choreography and effects math, a credit-aware ElevenLabs pipeline with word-level timings, a WSL-to-Windows GPU render bridge, Playwright capture with network interception, and a YouTube OAuth uploader that writes back to a Supabase store. It also has ready-made vertical videos to show. It falls short of a 9-10 for full-stack/DevOps hiring because it is a local-only repo with no CI, no deployed service and no public repo, and the YouTube automation hasn't published anything through the manifest yet (all ids empty).",
+  "timeline": {
+    "commits": 78,
+    "firstCommit": "2026-11-17",
+    "lastCommit": "2026-11-26"
+  },
+  "corrections": [
+    "Games: 10 folders have 3D tutorial modules (not 12); catan only holds the older 2D video and here-to-slay is an empty folder. Removed Catan and Here to Slay from the tutorial list; noted Flip 7 is not exported yet.",
+    "Sets: setSala.ts is a night-time living room with the hexagonal table, not a separate daytime room; now described as two sets.",
+    "Post-processing: Scene3D.tsx uses DepthOfFieldEffect; 'blur' reworded as depth of field.",
+    "SFX: the −1 dBFS peak normalization applies to the ElevenLabs effects (make-sfx-eleven.mjs); make-sfx.mjs normalizes to a 0.8 peak, so the claim now covers only the ElevenLabs ones.",
+    "Determinism: dropped the unverified claim that parallel or chunked renders produce identical output; kept seeded RNG plus the determinism tests that exist.",
+    "Swangle: dropped 'CPU render with swangle is slow' (not documented); now states that WSL stills use --gl=swangle (scripts/v3/*.sh) and final renders use ANGLE on Windows.",
+    "GPU benchmark: added that the render-3d.ps1 comment refers to engine v2.",
+    "Draft pacing: the default is 2.4 words/s (beats.ts wps = 2.4), not 2.3.",
+    "Uncommitted paths: 79 now (was 78); dropped the unverified 'Sushi Go v1.1' label.",
+    "Source size: re-counted, ~16,300 .ts / ~14,000 .tsx / ~120 .ps1, about 32.9k lines total (was ~32.5k).",
+    "Tutorial duration range: 92-131 s (shortest is virus-2 at 91.7 s), not 91-131.",
+    "Paths: fixed script locations (studio-juegos/scripts/make-voice-tutorial.mjs, studio-juegos/scripts/miniatura.py, studio-juegos/scripts/win/*.ps1).",
+    "Capture: added that studio-tours also records with a CDP screencast; dropped aura-video-plan.md as evidence for the interception (only verified in capture-tour.mjs).",
+    "mediaPaths: replaced annotated strings and the *-tutorial-miniatura.png glob with 25 plain, existing file paths; moved size/duration notes to uiNotes and facts.",
+    "Removed the Supabase project name from services and connections because the sensitive list flags it.",
+    "merge-balls.mp4: it is in the gitignored exports/ folder, not merely untracked.",
+    "Removed the claim that the owner uploads by hand while the project is unaudited (not verified); the script only warns when YouTube overrides privacy.",
+    "previewPlan: removed unverified descriptions of specific scenes (shuffle in the air, submarine, explosions) and the 1.5 MB size target.",
+    "Removed the 'Ludilo edition' and 'TikTok' details from sensitive, and 'contact sheets, audio QA' from components; I did not verify them."
+  ]
+}

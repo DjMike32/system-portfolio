@@ -1,0 +1,138 @@
+{
+  "id": "merge-balls",
+  "name": "Merge Balls: Simulador Top Juegos de Mesa",
+  "paths": ["/home/djmike/projects/merge-balls"],
+  "kind": "game",
+  "status": "prototype",
+  "oneLinerEs": "Simulador tipo Suika de \"merge balls\" en Canvas 2D puro, con física propia, sonidos generados con ElevenLabs y un pipeline determinista que exporta la partida como video vertical 1080×1920 para redes sociales.",
+  "oneLinerEn": "A Suika-style \"merge balls\" simulator in plain Canvas 2D with a hand-written physics engine, ElevenLabs-generated sound effects, and a deterministic pipeline that renders a match to a 1080×1920 vertical video for social media.",
+  "problemEs": "Producir contenido vertical y llamativo (TikTok/Reels) con el catálogo de la tienda Mixed Games: las pelotas llevan las portadas reales de 9 juegos de mesa y se fusionan del más ligero (Slapburger) al clásico (Catán). Hacía falta un video fluido y reproducible aunque el equipo no tenga GPU, así que el juego incluye un modo de grabación fotograma a fotograma con semilla fija.",
+  "problemEn": "Produce eye-catching vertical content (TikTok/Reels) from the Mixed Games store catalog: each ball carries the real cover of one of 9 board games and they merge from the lightest (Slapburger) up to the classic (Catan). The video had to be smooth and reproducible even on a laptop without a GPU, so the game ships a seeded, frame-by-frame recording mode.",
+  "builtEs": [
+    "Juego HTML autocontenido (index.html, 615 líneas): contenedor circular con tubo de entrada, caída automática de la pieza 1 cada 0,65 s de tiempo de juego (±20 %) y cadena de fusión de 9 niveles con puntos que se duplican (10 → 2560)",
+    "Motor de física propio: gravedad, 3 subpasos, 3 iteraciones de colisión, impulsos ponderados por masa, restitución distinta entre pelotas y contra la pared, umbral de asentamiento y deformación squash & stretch con muelle amortiguado",
+    "Render en Canvas 2D: portadas recortadas en círculo con brillo, aro que se deforma con la pelota, insignia de nivel, borde LED de neón con degradado cónico que fluye, dos pulsos de luz, aro de fusión y sacudida de pantalla",
+    "Marco vertical 1080×1920 que se escala a la ventana, con zonas seguras para la interfaz de TikTok/Reels; los controles se ocultan mientras se juega (Espacio/R por teclado)",
+    "Detección de tablero lleno (línea de peligro) con reinicio automático y aviso",
+    "Audio: un efecto de ElevenLabs por fusión (patito de goma por defecto) reproducido con <audio>, con el tono bajando de 1,15× a 0,55× según el nivel; fanfarria propia al fusionar dos Catán y bips de WebAudio al caer una pieza y al reiniciar; parámetro ?sfx=<id> para probar candidatos",
+    "pruebas-sonido.html: página para escuchar 8 candidatos de sonido como suenan en el juego y abrir el simulador con cada uno",
+    "tools/make-sfx.mjs: genera los efectos con la API Sound Generation de ElevenLabs de forma idempotente (solo los que faltan; --force los rehace)",
+    "tools/grabar.sh + tools/grabar-frames.cjs: graba la partida con Playwright fotograma a fotograma, reconstruye el audio de cada fusión con ffmpeg y exporta un MP4 H.264/AAC"
+  ],
+  "builtEn": [
+    "Self-contained HTML game (index.html, 615 lines): circular container with an entry tube, automatic drop of piece 1 every 0.65 s of game time (±20%), and a 9-level merge chain with doubling points (10 to 2560)",
+    "Hand-written physics engine: gravity, 3 substeps, 3 collision iterations, mass-weighted impulses, separate ball-ball and wall restitution, a settle threshold, and squash & stretch driven by a damped spring",
+    "Canvas 2D rendering: circle-clipped cover art with gloss, an outline that deforms with the ball, level badge, a neon LED rim with a flowing conic gradient and two light pulses, merge rings and screen shake",
+    "1080×1920 vertical frame scaled to fit the window, with safe zones for TikTok/Reels UI; controls hide during play (Space/R keyboard shortcuts)",
+    "Board-full detection (danger line) with auto-reset and a toast",
+    "Audio: one ElevenLabs effect per merge (a rubber duck squeak by default) played via <audio>, with pitch dropping from 1.15x to 0.55x by level; a separate fanfare when two Catans merge, and WebAudio beeps on drop and reset; ?sfx=<id> query param to try candidates",
+    "pruebas-sonido.html: a page to audition 8 sound candidates as they sound in-game and launch the simulator with each one",
+    "tools/make-sfx.mjs: idempotent generator for the effects using the ElevenLabs Sound Generation API (only missing files; --force regenerates)",
+    "tools/grabar.sh + tools/grabar-frames.cjs: frame-by-frame capture with Playwright, per-merge audio reconstruction with ffmpeg, and H.264/AAC MP4 export"
+  ],
+  "hardPartsEs": [
+    "Física escrita a mano sin librerías: resolución de solapamiento e impulsos ponderados por masa, pared circular con abertura por donde solo pasan las piezas que caben en el tubo, y un umbral de velocidad (SETTLE_V = 70 px/s) para que las pelotas se asienten sin temblar con rebote alto (index.html, resolve() y physics())",
+    "Bucle con paso fijo (1/60 s, TIME_SCALE = 2) y acumulador, interpolando la posición de cada pelota entre pasos para que se vea fluido a 60, 120 o 144 Hz (index.html, frame() y draw())",
+    "Optimización de rendimiento en equipos sin GPU: el halo LED pasó de shadowBlur sobre un lienzo a 2,4× a trazos anchos translúcidos y lienzo a 1,6×; según el README, de ~2 fps a ~59 fps (README.md, index.html drawLEDs())",
+    "Modo de grabación determinista (?grabar&semilla=N): Math.random se reemplaza por un PRNG con semilla, el tiempo lo avanza window.__rec.step() desde fuera y cada fusión se registra con su marca de tiempo y tono; misma semilla, misma partida (index.html, tools/grabar-frames.cjs)",
+    "Audio reconstruido offline: un script de Python arma un filter_complex de ffmpeg (asetrate para cambiar el tono, adelay, amix y alimiter) a partir de los eventos de fusión y lo combina con los fotogramas JPEG en un MP4 (tools/grabar.sh)",
+    "Integración con ElevenLabs que lee la API key de una variable de entorno o de un archivo de credenciales sin imprimirla, y no gasta créditos en archivos que ya existen (tools/make-sfx.mjs)"
+  ],
+  "hardPartsEn": [
+    "Library-free physics: mass-weighted overlap and impulse resolution, a circular wall with an opening only pieces small enough for the tube can pass, and a velocity threshold (SETTLE_V = 70 px/s) so high-bounce balls still come to rest without jitter (index.html, resolve() and physics())",
+    "Fixed-timestep loop (1/60 s, TIME_SCALE = 2) with an accumulator, interpolating each ball between physics steps so it renders smoothly at 60, 120 or 144 Hz (index.html, frame() and draw())",
+    "Performance work for GPU-less machines: the LED glow moved from shadowBlur on a 2.4x canvas to layered translucent strokes on a 1.6x canvas; the README reports ~2 fps going to ~59 fps (README.md, index.html drawLEDs())",
+    "Deterministic recording mode (?grabar&semilla=N): Math.random is swapped for a seeded PRNG, time is advanced externally through window.__rec.step(), and every merge is logged with timestamp and pitch, so the same seed replays the same match (index.html, tools/grabar-frames.cjs)",
+    "Offline audio reconstruction: a Python step builds an ffmpeg filter_complex (asetrate pitch shift, adelay, amix, alimiter) from the merge events and muxes it with the JPEG frames into an MP4 (tools/grabar.sh)",
+    "ElevenLabs integration that reads the API key from an env var or a credentials file without printing it, and skips files that already exist to save credits (tools/make-sfx.mjs)"
+  ],
+  "architecture": {
+    "components": [
+      {"name": "index.html", "role": "The game: physics, merge logic, Canvas rendering, audio playback, UI and the window.__rec recording API", "tech": "HTML, CSS, vanilla JavaScript, Canvas 2D, WebAudio, HTMLAudioElement"},
+      {"name": "pruebas-sonido.html", "role": "Page for auditioning merge sound candidates with per-level pitch", "tech": "HTML, vanilla JavaScript"},
+      {"name": "tools/make-sfx.mjs", "role": "Generates merge SFX into assets/sfx and assets/sfx/pruebas", "tech": "Node.js (fetch), ElevenLabs Sound Generation API"},
+      {"name": "tools/grabar-frames.cjs", "role": "Drives the game in headless Chromium at 1080x1920, steps time at 30 fps and screenshots every frame until 2 s after Catan forms", "tech": "playwright-core (borrowed from ~/projects/videos/studio-tours), Chromium"},
+      {"name": "tools/grabar.sh", "role": "Serves the folder locally, runs the frame grabber, builds the per-merge audio track and encodes the final MP4", "tech": "Bash, python3 http.server, Python, ffmpeg (libx264, AAC)"},
+      {"name": "assets/", "role": "Board game cover images, Mixed Games logo and MP3 sound effects", "tech": "JPEG, PNG, MP3"}
+    ],
+    "services": [
+      "ElevenLabs Sound Generation API (offline asset generation only)",
+      "Google Fonts (Nunito)",
+      "Supabase public storage bucket of the mixedgames/tienda project (one-time source of the cover images, per README)"
+    ],
+    "dataFlow": "There is no backend. Offline, make-sfx.mjs calls the ElevenLabs API and writes MP3s to assets/sfx/; the cover images were copied once from the Mixed Games store's public Supabase bucket into assets/games/. At runtime the browser loads index.html, which loads covers and sounds from relative paths, runs a fixed-step physics loop that spawns, collides and merges balls, and paints the result to a canvas each frame. For video, grabar.sh starts a local python3 http.server, grabar-frames.cjs opens index.html?grabar&semilla=7 in headless Chromium, steps the simulation one 1/30 s frame at a time and saves a JPEG screenshot per frame along with the merge-event log; a Python step turns that log into an ffmpeg audio graph (the rubber duck sample, pitch-shifted per merge), and ffmpeg muxes frames plus audio into a 1080x1920 MP4."
+  },
+  "stack": [
+    "HTML5",
+    "CSS",
+    "Vanilla JavaScript (no framework, no build)",
+    "Canvas 2D API (createConicGradient, radial gradients)",
+    "Web Audio API",
+    "Node.js (ESM script with fetch)",
+    "ElevenLabs Sound Generation API",
+    "Playwright (playwright-core) + headless Chromium",
+    "ffmpeg",
+    "Python 3 (http.server, filter-graph builder)",
+    "Bash",
+    "Google Fonts: Nunito"
+  ],
+  "facts": [
+    {"label": "Version control", "value": "No git repository; working copies are kept by hand in _respaldo/ (8 dated snapshots of index.html)", "evidence": "/home/djmike/projects/merge-balls (no .git); /home/djmike/projects/merge-balls/_respaldo/index-2026-11-22*.html"},
+    {"label": "File modification window (mtimes, not git)", "value": "Last-modified times run from 2026-11-22 22:18 (oldest backup) to 2026-11-23 00:00 (America/Tegucigalpa, -0600); work before the oldest backup is not dated", "evidence": "stat on _respaldo/*.html, index.html, pruebas-sonido.html, tools/*, README.md"},
+    {"label": "Source LOC", "value": "772 lines: index.html 615, pruebas-sonido.html 58, tools/make-sfx.mjs 50, tools/grabar-frames.cjs 26, tools/grabar.sh 23", "evidence": "wc -l index.html pruebas-sonido.html tools/*"},
+    {"label": "Merge chain", "value": "9 levels (Slapburger r=28 px to Catan r=160 px), points 10 to 2560; a 10th cover (Zombie Kittens) is in assets but was dropped from the chain", "evidence": "/home/djmike/projects/merge-balls/index.html LEVELS array; README.md 'sin Zombie Kittens'"},
+    {"label": "Physics parameters", "value": "GRAV 1500, 3 substeps, 3 collision iterations, STEP 1/60 s, TIME_SCALE 2, ball restitution 0.60, wall 0.80, SETTLE_V 70", "evidence": "/home/djmike/projects/merge-balls/index.html, physics constants block"},
+    {"label": "Reported performance fix", "value": "~2 fps to ~59 fps on machines without a GPU after replacing shadowBlur and lowering canvas scale from 2.4x to 1.6x (self-reported in README, not measured here)", "evidence": "/home/djmike/projects/merge-balls/README.md, 'Tubo de entrada, aro de fusión y fluidez'"},
+    {"label": "ElevenLabs-generated sounds", "value": "12 MP3 effects defined (4 merge tiers + 8 candidates), 0.6 to 2.2 s each; the current game uses only patito.mp3 (or the ?sfx candidate) and merge-top.mp3", "evidence": "tools/make-sfx.mjs SOUNDS/PRUEBAS arrays; ffprobe on assets/sfx/*.mp3 and assets/sfx/pruebas/*.mp3; index.html SFX object"},
+    {"label": "Exported video", "value": "1080x1920, 99.9 s, H.264 + AAC, ~73 MB; with seed 7 Catan forms at 97.9 s", "evidence": "ffprobe /home/djmike/projects/videos/exports/merge-balls.mp4; README.md 'Grabación automática'"},
+    {"label": "Tests / CI", "value": "None", "evidence": "file listing of /home/djmike/projects/merge-balls"}
+  ],
+  "links": {"repoVisibility": "none", "liveNeedsAuth": false},
+  "visual": {
+    "brandColors": ["#000000", "#f5f2ff", "#1a1530", "#b388ff", "#ffd166", "#7c3aed", "#b9a8ff", "#00e5ff", "#7c4dff", "#ff2bd6", "#ff3d71"],
+    "fonts": ["Nunito (600-900, Google Fonts)"],
+    "logoPaths": ["/home/djmike/projects/merge-balls/assets/logo-mixedgames.png"],
+    "mediaPaths": [
+      "/home/djmike/projects/videos/exports/merge-balls.mp4",
+      "/home/djmike/projects/merge-balls/assets/games"
+    ],
+    "uiNotes": "All-black 9:16 frame. Title 'Simulador' with 'TOP JUEGOS DE MESA' in lavender, three glass-pill stat cards (points and piece count in gold #ffd166, best piece in violet #b388ff), a circular board with a neon LED rim (conic gradient cyan #00e5ff, violet #7c4dff, magenta #ff2bd6, pink #ff3d71) and white pulses running around it, balls showing board game covers with colored outlines and level badges, and a row of circular thumbnails showing the merge progression underneath. Gold pill buttons with a 3D drop shadow appear only while paused. The video is 1080x1920, 99.9 s, with audio; assets/games holds 10 covers at 1600x1200; the 512x512 Mixed Games logo is not used by index.html."
+  },
+  "previewPlan": {
+    "strategy": "existing-media",
+    "url": "/home/djmike/projects/videos/exports/merge-balls.mp4",
+    "steps": [
+      "Use the existing render /home/djmike/projects/videos/exports/merge-balls.mp4 (1080x1920, 99.9 s, seed 7)",
+      "Cut two short muted clips: one 6-8 s segment from the dense middle of the match, and the final ~5 s where Catan forms (it forms at 97.9 s, so roughly -ss 93 -t 6.9)",
+      "Scale to about 540x960 and encode as muted, looping WebM/VP9 plus an MP4 fallback for the portfolio card (e.g. ffmpeg -ss 93 -t 6.9 -i merge-balls.mp4 -an -vf scale=540:-2,fps=30 -c:v libvpx-vp9 -crf 34 -b:v 0 preview.webm), plus a poster JPEG taken from a frame with many balls on the board",
+      "Optional: if a different moment is wanted, re-render deterministically with tools/grabar.sh after changing the seed in tools/grabar-frames.cjs (it is hardcoded to semilla=7); this needs the Playwright install from ~/projects/videos/studio-tours"
+    ],
+    "notes": "The game runs as static files: open index.html by double-click or serve the folder with `python3 -m http.server 8000`. It could also be embedded live in the portfolio as an iframe, but the clip is lighter and shows the Catan payoff right away. Only Google Fonts is loaded from outside."
+  },
+  "sensitive": [
+    "ElevenLabs API key: read from ELEVENLABS_API_KEY or ~/.credentials/elevenlabs.env by tools/make-sfx.mjs. Never show that file or its value",
+    "Board game cover art in assets/games/ belongs to the publishers (Catan, Exploding Kittens, Sushi Go!, Virus!, etc.) and comes from the Mixed Games store catalog. Fine inside a gameplay clip, but don't present it as original artwork or use it as standalone portfolio imagery",
+    "Mixed Games logo/brand belongs to the store project; ask the owner before showing it as a client brand",
+    "Hardcoded absolute local paths in tools/grabar.sh and tools/grabar-frames.cjs (home directory, Chromium cache path): harmless, but strip them from any public code excerpt"
+  ],
+  "connections": [
+    "mixedgames (/home/djmike/projects/mixedgames): the cover images and the logo came from the public Supabase storage bucket and tienda/public of the Mixed Games store (README.md, 'Origen de las imágenes'). It is a one-time copy, so there is no runtime dependency",
+    "videos (/home/djmike/projects/videos): grabar-frames.cjs uses playwright-core from videos/studio-tours/node_modules, and grabar.sh writes the final video to videos/exports/merge-balls.mp4 by default",
+    "Shared credential: ElevenLabs key file ~/.credentials/elevenlabs.env, which other projects may also use (only the path is referenced here)"
+  ],
+  "portfolioScore": 4,
+  "scoreReason": "It looks great in motion and shows real craft: a library-free physics engine, a fixed-timestep loop with render interpolation, a documented fps fix for GPU-less machines, and a deterministic Playwright + ffmpeg render pipeline driven by a seeded PRNG and an externally stepped clock. For full-stack or DevOps roles it is still a small project (772 LOC, files last touched on 2026-11-22/23) with no git, tests, CI, backend or deployment. It works best as a visual \"creative coding + automation\" card next to the heavier projects, not as a headline piece.",
+  "timeline": {"commits": 0},
+  "corrections": [
+    "problemEs/problemEn: the merge chain uses 9 game covers, not 10 (Zombie Kittens is in assets/games but was removed from LEVELS)",
+    "builtEs/builtEn: drop interval is 0.65 s of game time with ±20% random jitter (game runs at TIME_SCALE 2), not a flat 0.65 s",
+    "builtEs/builtEn audio: clarified that one ElevenLabs sample (patito by default) is pitched 1.15x to 0.55x per merge, merge-top plays when two Catans merge, and WebAudio beeps are for drop/reset",
+    "facts: ElevenLabs sounds fact now notes that only patito.mp3 (or ?sfx candidate) and merge-top.mp3 are used by the current index.html",
+    "facts: development window relabeled as file modification window; mtimes cannot show when work started, so 'built over about 2 hours' was removed from scoreReason",
+    "facts: Source LOC set to exact 772 (wc -l); Merge chain fact mentions the dropped 10th cover; SETTLE_V added to physics parameters",
+    "visual.mediaPaths: replaced annotated/glob entries with plain existing paths (video file and assets/games directory); moved size/usage notes into uiNotes",
+    "previewPlan: re-render step now says the seed is hardcoded in tools/grabar-frames.cjs (grabar.sh takes no seed argument)",
+    "timeline: removed firstCommit/lastCommit because there is no git history; kept commits 0",
+    "scoreReason: removed 'one-evening' and 'smart' wording that could not be verified"
+  ]
+}

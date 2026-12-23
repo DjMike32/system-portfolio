@@ -1,0 +1,215 @@
+{
+  "id": "nutriplan",
+  "name": "NutriPlan",
+  "paths": [
+    "/home/djmike/projects/nutriplan"
+  ],
+  "kind": "mobile-app",
+  "status": "prototype",
+  "oneLinerEs": "PWA móvil que conecta a un nutricionista con sus clientes: él arma planes de dieta con alimentos y recetas y el cliente registra cada comida del día.",
+  "oneLinerEn": "Mobile PWA connecting a nutritionist with their clients: the nutritionist builds diet plans from foods and recipes, and the client logs each meal of the day.",
+  "problemEs": "El seguimiento de dietas entre nutricionista y paciente suele quedarse en PDFs y mensajes sueltos. NutriPlan reúne en una sola app instalable, sin pasar por la Play Store, la invitación del cliente por código, el catálogo de alimentos y recetas del profesional, el plan diario con opciones por comida, el registro de cumplimiento y un chat por vínculo.",
+  "problemEn": "Diet follow-up between nutritionist and patient usually lives in PDFs and scattered messages. NutriPlan brings it into one installable app, with no Play Store involved: code-based client invitations, the professional's food and recipe catalog, daily plans with options per meal, compliance logging and a chat per nutritionist-client link.",
+  "builtEs": [
+    "Dos experiencias con rutas protegidas por rol: cliente (/app: hoy, plan, chat, progreso, perfil) y nutricionista (/pro: clientes, catálogo, planes/:linkId?, chat, ajustes), cada una con su propia barra de pestañas (src/router/index.ts, src/layouts/)",
+    "Pantalla «Hoy»: anillo de progreso del día, próxima comida según la hora y marcado optimista de comidas con «Deshacer» en un snackbar (src/stores/day.store.ts, src/views/cliente/HoyView.vue)",
+    "Vista «Plan» semanal con navegación, estado de cumplimiento por día y detalle del día (src/views/cliente/PlanView.vue)",
+    "Editor de planes del nutricionista: elige cliente, crea o activa el plan y arma las comidas de cada día con opciones de alimento, receta o texto libre (src/views/pro/PlanEditorView.vue, parts/PlanDayPanel.vue, parts/OptionComposer.vue)",
+    "Catálogo de alimentos con macros por 100 g y editor de recetas con ingredientes, pasos y variantes por paso (src/views/pro/CatalogoView.vue, parts/RecipeComposer.vue, src/services/catalog.service.ts)",
+    "Vinculación nutricionista-cliente por código de invitación vía RPC (create_invitation, accept_invitation, end_link) (src/services/link.service.ts)",
+    "Chat en tiempo real por vínculo con Supabase Realtime (postgres_changes) y marcado de mensajes como leídos por RPC (src/services/messages.service.ts, src/components/ChatThread.vue)",
+    "Registro e inicio de sesión con elección de rol y pantalla de confirmación de correo (src/views/auth/)",
+    "PWA instalable: manifest con accesos directos, service worker de Workbox con precache del shell e iconos maskable (public/manifest.webmanifest, vite.config.ts)",
+    "Día de ejemplo 100 % local para enseñar la pantalla «Hoy» antes de que exista un plan real (src/constants/demo.ts)"
+  ],
+  "builtEn": [
+    "Two role-guarded experiences: client (/app: today, plan, chat, progress, profile) and nutritionist (/pro: clients, catalog, plans/:linkId?, chat, settings), each with its own tab bar (src/router/index.ts, src/layouts/)",
+    "'Today' screen: daily progress ring, next meal based on the current time, and optimistic meal check-off with an Undo snackbar (src/stores/day.store.ts, src/views/cliente/HoyView.vue)",
+    "Weekly 'Plan' view with navigation, per-day compliance status and day detail (src/views/cliente/PlanView.vue)",
+    "Nutritionist plan editor: pick a client, create or activate a plan, and compose each day's meals with food, recipe or free-text options (src/views/pro/PlanEditorView.vue, parts/PlanDayPanel.vue, parts/OptionComposer.vue)",
+    "Food catalog with per-100 g macros and a recipe editor with ingredients, steps and per-step variants (src/views/pro/CatalogoView.vue, parts/RecipeComposer.vue, src/services/catalog.service.ts)",
+    "Nutritionist-client linking through invitation codes via RPCs (create_invitation, accept_invitation, end_link) (src/services/link.service.ts)",
+    "Realtime chat per link using Supabase Realtime postgres_changes, with messages marked as read via RPC (src/services/messages.service.ts, src/components/ChatThread.vue)",
+    "Sign-up and login with role selection and an email-confirmation screen (src/views/auth/)",
+    "Installable PWA: manifest with shortcuts, Workbox service worker precaching the app shell, maskable icons (public/manifest.webmanifest, vite.config.ts)",
+    "Fully local sample day to showcase the 'Today' screen before a real plan exists (src/constants/demo.ts)"
+  ],
+  "hardPartsEs": [
+    "Modelo de datos multi-rol en un esquema Postgres propio (`nutrition`) con 16 tablas y RLS en todas; el acceso se decide en la base con helpers como is_my_client, is_my_link y link_involves_me, y la app nunca usa service_role (src/services/database.types.ts, README.md; inventario en /home/djmike/projects/meal-plater/docs/migracion/inventario-supabase.md)",
+    "Lógica de negocio en RPCs de Postgres (get_day_plan, get_compliance, create_plan, activate_plan, accept_invitation) y triggers que protegen el rol del perfil, validan al remitente del chat, recalculan macros de recetas y registran cambios del plan (database.types.ts; inventario-supabase.md §2.2)",
+    "Marcado optimista con reversión: la UI cambia al instante, se revierte si falla la escritura y permite deshacer (src/stores/day.store.ts)",
+    "Capa de servicios tipada y sin excepciones: todo pasa por src/services/* y devuelve ServiceResult<T> con códigos de error estables y mensajes para el usuario (src/services/service-result.ts, README.md)",
+    "Service worker que precachea el shell pero fuerza network-only para /rest, /auth y /realtime de Supabase, tanto en runtime como en el fallback de navegación, para no servir datos ni sesiones viejas (vite.config.ts)",
+    "Guard de router asíncrono que espera la sesión, redirige según el rol y corrige un bucle de redirecciones cuando la sesión existe pero el perfil todavía no tiene rol (src/router/index.ts, commit b09ccf0)"
+  ],
+  "hardPartsEn": [
+    "Multi-role data model in a dedicated Postgres schema (`nutrition`) with 16 tables, all under RLS; access is decided in the database through helpers such as is_my_client, is_my_link and link_involves_me, and the app never uses service_role (src/services/database.types.ts, README.md; inventory at /home/djmike/projects/meal-plater/docs/migracion/inventario-supabase.md)",
+    "Business logic in Postgres RPCs (get_day_plan, get_compliance, create_plan, activate_plan, accept_invitation), plus triggers that protect the profile role, validate chat senders, recompute recipe macros and log plan changes (database.types.ts; inventario-supabase.md section 2.2)",
+    "Optimistic meal logging with rollback: the UI updates instantly, reverts if the write fails, and supports undo (src/stores/day.store.ts)",
+    "Typed, exception-free service layer: every Supabase call goes through src/services/* and returns ServiceResult<T> with stable error codes and user-facing messages (src/services/service-result.ts, README.md)",
+    "Service worker that precaches the app shell but forces network-only for Supabase /rest, /auth and /realtime, in runtime caching and in the navigation fallback, so stale data or sessions are never served (vite.config.ts)",
+    "Async router guard that waits for the session, redirects by role, and fixes a redirect loop when a session exists but the profile has no role yet (src/router/index.ts, commit b09ccf0)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "Vue 3 SPA / PWA",
+        "role": "Client and nutritionist UIs, role-based routing, mobile-first design built for a 390x844 screen",
+        "tech": "Vue 3, TypeScript strict, Vite 6, vue-router 4"
+      },
+      {
+        "name": "Pinia stores",
+        "role": "Session/profile/role (auth.store) and today's plan with optimistic logging (day.store)",
+        "tech": "Pinia 3"
+      },
+      {
+        "name": "Service layer",
+        "role": "Only layer that talks to Supabase; maps DB rows to domain types and returns ServiceResult<T>",
+        "tech": "@supabase/supabase-js 2"
+      },
+      {
+        "name": "Service worker",
+        "role": "Precaches the app shell; network-only for Supabase API routes",
+        "tech": "vite-plugin-pwa / Workbox"
+      },
+      {
+        "name": "Supabase `nutrition` schema",
+        "role": "16 tables with RLS, 18 Postgres functions (RPCs and helpers), triggers and Realtime on messages",
+        "tech": "Postgres (Supabase), PostgREST 14"
+      }
+    ],
+    "services": [
+      "Supabase Auth",
+      "Supabase Postgres (schema `nutrition`, RLS + RPC)",
+      "Supabase Realtime"
+    ],
+    "dataFlow": "The user installs the PWA; the Workbox service worker serves the cached shell, and every Supabase call goes to the network. Vue views read Pinia stores, which call src/services/*. Those services use supabase-js against the `nutrition` schema: table queries for foods, recipes, plans and logs, and RPCs for invitations, plan creation and activation, the daily plan (get_day_plan), compliance (get_compliance) and marking messages read. RLS policies and helper functions in Postgres decide which rows each nutritionist or client can see. Chat messages arrive in real time through a postgres_changes INSERT subscription on nutrition.messages. Results come back as ServiceResult<T> mapped to domain types, and the router guard uses the role stored in the profile to send each user to /app or /pro."
+  },
+  "stack": [
+    "Vue 3.5",
+    "TypeScript 5.7 (strict)",
+    "Vite 6",
+    "vue-router 4",
+    "Pinia 3",
+    "@supabase/supabase-js 2",
+    "vite-plugin-pwa 0.21 (Workbox)",
+    "vue-tsc",
+    "Supabase (Postgres + RLS + RPC + Realtime + Auth)",
+    "Hand-written CSS with custom properties (no Tailwind, no UI library)"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "2 (2026-11-16 initial, 2026-12-04 router fix)",
+      "evidence": "git log in /home/djmike/projects/nutriplan"
+    },
+    {
+      "label": "Initial commit size",
+      "value": "72 files, 19,615 insertions",
+      "evidence": "git show --stat 34fd8d4"
+    },
+    {
+      "label": "Source LOC",
+      "value": "~12.6k: Vue 7,246, TS 4,753 (including 1,036 generated DB types), CSS 618",
+      "evidence": "wc -l over src/ (git ls-files); src/services/database.types.ts header"
+    },
+    {
+      "label": "Routes / screens",
+      "value": "12 screens: login, sign-up, 5 client, 5 nutritionist",
+      "evidence": "src/router/index.ts"
+    },
+    {
+      "label": "Database tables",
+      "value": "16 tables in the `nutrition` schema, 8 enums",
+      "evidence": "src/services/database.types.ts"
+    },
+    {
+      "label": "Postgres functions",
+      "value": "18 RPCs and helpers (e.g. get_day_plan, get_compliance, accept_invitation, is_my_client); 8 are called from the app via rpc()",
+      "evidence": "src/services/database.types.ts Functions section; rpc() calls in src/services/"
+    },
+    {
+      "label": "Tests",
+      "value": "0 test files; only type checking (vue-tsc --noEmit)",
+      "evidence": "package.json scripts, git ls-files"
+    },
+    {
+      "label": "CI / deploy",
+      "value": "None: no git remote, no CI config",
+      "evidence": "git remote -v (empty), /home/djmike/projects/INVENTARIO-PROYECTOS.md"
+    },
+    {
+      "label": "Not finished",
+      "value": "Progress screen is a placeholder (progress_entries table does not exist yet)",
+      "evidence": "src/views/cliente/ProgresoView.vue, src/services/progress.service.ts"
+    }
+  ],
+  "links": {
+    "repoVisibility": "none",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": [
+      "#12715B",
+      "#0C5A48",
+      "#E4F0EB",
+      "#F1F7F4",
+      "#F5F7F6",
+      "#FFFFFF",
+      "#14211C",
+      "#52655D",
+      "#B3261E",
+      "#8A5A00"
+    ],
+    "fonts": [
+      "System stack: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto (src/styles/tokens.css)"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/nutriplan/public/icons/icon.svg",
+      "/home/djmike/projects/nutriplan/public/icons/icon-maskable.svg",
+      "/home/djmike/projects/nutriplan/public/favicon.svg",
+      "/home/djmike/projects/nutriplan/public/icons/icon-512.png"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/nutriplan/public/icons/icon-512.png",
+      "/home/djmike/projects/nutriplan/public/icons/icon-512-maskable.png",
+      "/home/djmike/projects/nutriplan/public/icons/icon-192.png",
+      "/home/djmike/projects/nutriplan/public/icons/apple-touch-icon.png"
+    ],
+    "uiNotes": "Mobile-first and built for 390x844, using one accent color (deep green #12715B) on light, airy backgrounds. Big tabular numerals for percentages, a progress ring, skeleton loaders instead of spinners, and an undo snackbar. Motion is 140-280 ms with prefers-reduced-motion respected. All icons are hand-drawn SVGs (src/components/icons.ts). The project has no screenshots or videos; media paths are app icons only (512, 512 maskable, 192 and 180 px PNGs)."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "The app has no public URL, every route except /login and /registro needs a Supabase session, and the `nutrition` schema currently has no live database. Recording the real app is not feasible right now.",
+      "Build an animated phone mockup (390x844) in the portfolio using the brand tokens from src/styles/tokens.css (#12715B accent, #F5F7F6 background) and the logo at public/icons/icon.svg.",
+      "Animate the 'Today' flow from the local demo-day data in src/constants/demo.ts (fictional foods, no personal data): meal cards appear with a skeleton-to-content transition, a meal gets checked, the progress ring climbs from 0% to 100%, and an 'Undo' snackbar slides in.",
+      "Second beat: switch to the nutritionist side showing the plan editor (client picker, then day panel, then an option chip for food, recipe or free text) and a realtime chat bubble arriving.",
+      "Optional later: once the schema is restored to a self-hosted Supabase, seed a fake nutritionist and client and record the local build (npm run build && npm run preview) on a 390x844 viewport, following login, Today, check a meal, then Plan."
+    ],
+    "notes": "Use only the fictional data from demo.ts. Show screens as illustrative UI, not as a live product."
+  },
+  "sensitive": [
+    ".env contents (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY values)",
+    "Supabase project ref and the fact that it shared a cloud project and auth.users with other apps (Mixed Games store, dental clinic)",
+    "Any real user profiles, client links (goal, allergies, notes), meal logs or chat messages if the database is restored",
+    "The broken auth trigger / PostgREST schema exposure issues described in the meal-plater inventory doc"
+  ],
+  "connections": [
+    "Same domain as meal-plater (meal planning), but no shared tables: nutrition.profiles and public.mp_profiles are independent (/home/djmike/projects/meal-plater/docs/migracion/inventario-supabase.md)",
+    "Its Supabase schema was documented in the same migration inventory as meal-plater; the plan is to move NutriPlan and meal-plater together to self-hosted Supabase (/home/djmike/projects/INVENTARIO-PROYECTOS.md)",
+    "Same stack template as dental-clinic-admin: Vue 3 + Vite + Supabase"
+  ],
+  "portfolioScore": 6,
+  "scoreReason": "Solid full-stack design: a two-sided product with role-based routing, a 16-table RLS-protected Postgres schema with RPCs and triggers, Realtime chat, optimistic UI with undo, a disciplined typed service layer, and a deliberate PWA caching strategy. About 12.6k lines of strict TypeScript/Vue. It is held back by having only 2 commits, no tests, no CI, no remote or deploy, an unfinished progress screen, and no live backend right now. That makes it a strong architecture showcase, not a live product.",
+  "corrections": [
+    "Enum count fixed from 6 to 8 (change_event_type, invitation_status, link_status, log_status, option_type, plan_status, slot_type, user_role in database.types.ts).",
+    "Postgres function count changed from '~20' to the exact 18 listed in database.types.ts; added that 8 of them are called via rpc() from src/services.",
+    "Nutritionist plan route written as planes/:linkId? (the param is optional in src/router/index.ts).",
+    "'Read receipts' changed to 'messages marked as read via RPC': mark_messages_read exists but ChatThread.vue shows no read indicator.",
+    "mediaPaths: removed the '(WxH)' suffixes so each entry is a real file path; sizes moved to uiNotes (verified with file).",
+    "Connections: removed the Supabase project ref fragment, the shared auth.users detail and the overwritten-trigger/PostgREST-exposure detail, all of which the dossier itself lists as sensitive.",
+    "Public-facing text (previewPlan, scoreReason) no longer mentions backups; it says there is no live database instead.",
+    "Added README.md and the database.types.ts header as evidence for the service_role rule and the 'generated types' claim."
+  ]
+}

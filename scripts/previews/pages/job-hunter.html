@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- Synthetic demo of the Job Hunter pipeline in the palette of web/src/styles.css.
+     The 8 sources and the stages are the real ones; every offer and company is invented. -->
+<html lang="es" data-loop="8" data-poster="5.9">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+.app {
+  --bg: #0d1117; --panel: #161b22; --panel2: #1c2129; --line: #30363d; --text: #e6edf3; --muted: #8b949e;
+  --blue: #58a6ff; --green: #3fb950; --red: #f85149; --yellow: #d29922; --purple: #bc8cff;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.mono { font-family: 'JetBrainsMono NFM', ui-monospace, monospace; }
+.head { display: flex; align-items: center; gap: 10px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.icon { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #58a6ff, #7c5cff 55%, #bc8cff); display: grid; place-items: center; }
+.icon svg { width: 18px; height: 18px; }
+.head h1 { font-size: 17px; font-weight: 700; }
+.head .run { margin-left: auto; color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.head .run::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+h2 { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; margin: 16px 22px 10px; }
+.sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 22px; }
+.src { display: flex; justify-content: space-between; align-items: center; padding: 8px 11px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; font-size: 13px; animation: lit var(--T) infinite; }
+.src em { font-style: normal; color: var(--green); font-weight: 700; opacity: 0; animation: plus var(--T) infinite; }
+.src:nth-child(1), .src:nth-child(1) em { animation-delay: 0s; } .src:nth-child(2), .src:nth-child(2) em { animation-delay: .15s; }
+.src:nth-child(3), .src:nth-child(3) em { animation-delay: .3s; } .src:nth-child(4), .src:nth-child(4) em { animation-delay: .45s; }
+.src:nth-child(5), .src:nth-child(5) em { animation-delay: .6s; } .src:nth-child(6), .src:nth-child(6) em { animation-delay: .75s; }
+.src:nth-child(7), .src:nth-child(7) em { animation-delay: .9s; } .src:nth-child(8), .src:nth-child(8) em { animation-delay: 1.05s; }
+@keyframes lit { 0%, 2% { border-color: var(--line); } 4%, 8% { border-color: var(--blue); } 12%, 100% { border-color: var(--line); } }
+@keyframes plus { 0%, 3% { opacity: 0; } 5%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+.lane { position: relative; height: 150px; margin: 0 22px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.gates { position: absolute; left: 14px; right: 14px; top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.gate { text-align: center; padding: 6px 0; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); font-weight: 700; font-size: 12.5px; }
+.track { position: absolute; left: 14px; right: 14px; top: 92px; height: 2px; background: var(--line); }
+.job { position: absolute; left: 14px; top: 60px; width: 150px; padding: 8px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); box-shadow: 0 6px 14px rgb(0 0 0 / 0.4); opacity: 0; }
+.job b { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job small { color: var(--muted); font-size: 12px; }
+/* gate x positions: 0, 170, 340, 510 */
+.job.a { animation: jobA var(--T) infinite; }
+.job.b { animation: jobB var(--T) infinite; }
+.job.c { animation: jobC var(--T) infinite; }
+@keyframes jobA {
+  0%, 14% { opacity: 0; transform: translateX(-60px); }
+  18% { opacity: 1; transform: translateX(0); }
+  28%, 31% { opacity: 1; transform: translateX(170px); }
+  40%, 43% { opacity: 1; transform: translateX(340px); }
+  52%, 62% { opacity: 1; transform: translateX(510px); border-color: var(--line); }
+  64%, 70% { opacity: 1; transform: translateX(510px); border-color: var(--green); }
+  76%, 100% { opacity: 0; transform: translateX(510px) translateY(40px); }
+}
+@keyframes jobB {
+  0%, 17% { opacity: 0; transform: translateX(-60px); }
+  21% { opacity: 1; transform: translateX(0) translateY(10px); }
+  30% { opacity: 1; transform: translateX(170px) translateY(10px); }
+  34% { opacity: 0; transform: translateX(170px) translateY(0); }
+  100% { opacity: 0; transform: translateX(170px); }
+}
+@keyframes jobC {
+  0%, 20% { opacity: 0; transform: translateX(-60px); }
+  24% { opacity: 1; transform: translateX(0) translateY(-6px); }
+  34%, 36% { opacity: 1; transform: translateX(170px) translateY(-6px); }
+  45%, 47% { opacity: 1; transform: translateX(340px) translateY(-6px); border-color: var(--line); }
+  49%, 55% { opacity: 1; transform: translateX(340px) translateY(-6px); border-color: var(--red); }
+  60%, 100% { opacity: 0; transform: translateX(340px) translateY(-6px); }
+}
+.why { position: absolute; top: 118px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; white-space: nowrap; }
+.why.dup { left: 184px; background: rgb(188 140 255 / 0.15); color: var(--purple); animation: whyDup var(--T) infinite; }
+.why.no { left: 354px; background: rgb(248 81 73 / 0.15); color: var(--red); animation: whyNo var(--T) infinite; }
+.why.ok { left: 524px; background: rgb(63 185 80 / 0.15); color: var(--green); animation: whyOk var(--T) infinite; }
+@keyframes whyDup { 0%, 30% { opacity: 0; } 32%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes whyNo { 0%, 48% { opacity: 0; } 50%, 64% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes whyOk { 0%, 62% { opacity: 0; } 64%, 76% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+.best { display: flex; flex-direction: column; gap: 8px; padding: 0 22px; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+.row b { font-weight: 700; font-size: 13.5px; } .row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.pts { font-weight: 800; color: var(--green); font-size: 15px; }
+.row.new { animation: rowIn var(--T) infinite; }
+.list { display: flex; flex-direction: column; gap: 8px; animation: push var(--T) infinite; }
+@keyframes push { 0%, 70% { transform: translateY(-58px); } 75%, 94% { transform: none; } 99%, 100% { transform: translateY(-58px); } }
+@keyframes rowIn { 0%, 70% { opacity: 0; border-color: var(--line); } 74% { opacity: 1; border-color: var(--green); } 86%, 94% { opacity: 1; border-color: var(--line); } 99%, 100% { opacity: 0; } }
+.clip { height: 172px; overflow: hidden; }
+
+/* Phone: the bot's chat */
+.chat { position: absolute; inset: 0; background: #0d1117; color: var(--text); font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+.chat .bar { display: flex; align-items: center; gap: 10px; padding: 48px 16px 12px; background: #161b22; border-bottom: 1px solid #30363d; }
+.chat .bar .icon { width: 34px; height: 34px; border-radius: 50%; }
+.chat .bar b { display: block; font-size: 15px; } .chat .bar small { color: #8b949e; font-size: 12px; }
+.msgs { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; }
+.msg { max-width: 92%; padding: 10px 12px; border-radius: 4px 14px 14px 14px; background: #161b22; border: 1px solid #30363d; font-size: 13.5px; line-height: 1.45; }
+.msg.me { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: #1f3a5f; border-color: #1f3a5f; }
+.msg .t { font-weight: 700; }
+.msg small { color: #8b949e; }
+.btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.btns span { text-align: center; padding: 7px 0; border-radius: 8px; background: #21262d; color: #58a6ff; font-weight: 700; font-size: 12.5px; }
+.msg.in { opacity: 0; animation: msgIn var(--T) infinite; }
+.msg.in2 { opacity: 0; animation: msgIn2 var(--T) infinite; }
+@keyframes msgIn { 0%, 76% { opacity: 0; transform: translateY(12px); } 79%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes msgIn2 { 0%, 80% { opacity: 0; transform: translateY(12px); } 83%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+.cmd { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="sheet" style="left:48px; top:40px; width:770px; height:650px"><div class="screen"><div class="app">
+  <header class="head">
+    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.4-4.6-2-8-2v13c3.4 0 6 .6 8 2 2-1.4 4.6-2 8-2V4c-3.4 0-6 .6-8 2zM12 6v13"/></svg></span>
+    <h1>Job Hunter</h1><span class="run">corrida de las 06:00</span>
+  </header>
+  <h2>FUENTES</h2>
+  <div class="sources">
+    <div class="src">RSS <em class="mono">+14</em></div><div class="src">Greenhouse <em class="mono">+9</em></div>
+    <div class="src">RemoteOK <em class="mono">+22</em></div><div class="src">Tecoloco <em class="mono">+6</em></div>
+    <div class="src">Get on Board <em class="mono">+11</em></div><div class="src">Himalayas <em class="mono">+8</em></div>
+    <div class="src">Jobicy <em class="mono">+5</em></div><div class="src">JSearch <em class="mono">+17</em></div>
+  </div>
+  <h2>PIPELINE</h2>
+  <div class="lane">
+    <div class="gates"><span class="gate">Normalizar</span><span class="gate">Deduplicar</span><span class="gate">Filtros</span><span class="gate">Puntaje LLM</span></div>
+    <div class="track"></div>
+    <div class="job c"><b>Frontend Developer</b><small>Umbrella · Presencial</small></div>
+    <div class="job b"><b>Sr. Full Stack Eng.</b><small>Acme · Remoto</small></div>
+    <div class="job a"><b>Senior Full Stack Engineer</b><small>Acme · Remoto</small></div>
+    <span class="why dup">duplicado · 94 % similar</span>
+    <span class="why no">descartada: presencial</span>
+    <span class="why ok mono">92 / 100</span>
+  </div>
+  <h2>MEJORES DE HOY</h2>
+  <div class="clip"><div class="best list">
+    <div class="row new"><span><b>Senior Full Stack Engineer</b><small>Acme · Remoto · .NET, Vue, Docker</small></span><span class="pts mono">92</span></div>
+    <div class="row"><span><b>Platform Engineer</b><small>Initech · Remoto · Kubernetes, Go</small></span><span class="pts mono">88</span></div>
+    <div class="row"><span><b>Backend Developer</b><small>Globex · Remoto · Node, PostgreSQL</small></span><span class="pts mono">81</span></div>
+  </div></div>
+</div></div></div>
+
+<div class="phone" style="left:870px"><div class="screen"><div class="chat">
+  <div class="bar"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.4-4.6-2-8-2v13c3.4 0 6 .6 8 2 2-1.4 4.6-2 8-2V4c-3.4 0-6 .6-8 2zM12 6v13"/></svg></span><span><b>Job Hunter</b><small>bot</small></span></div>
+  <div class="msgs">
+    <div class="msg me cmd mono">/ofertas</div>
+    <div class="msg in"><span class="t">3 ofertas nuevas con 80 o más</span><br><small>De 92 recogidas hoy, 89 filtradas o repetidas.</small></div>
+    <div class="msg in2"><span class="t">Senior Full Stack Engineer</span><br>Acme · Remoto<br><small>Puntaje 92 · .NET, Vue, Docker</small>
+      <div class="btns"><span>Guardar</span><span>Abrir</span><span>Descartar</span></div>
+    </div>
+  </div>
+</div></div></div>
+
+<p class="demo-token agents"><i></i>Datos inventados · Invented data</p>
+</body>
+</html>

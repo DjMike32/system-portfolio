@@ -1,0 +1,4 @@
+{
+  "prompt": "origin: la app real del repo dental-clinic-admin compilada en modo demo (sin .env: datos ficticios sembrados en src/lib/api.js), servida sin red y grabada en Procedimientos, Inventario y Caja (scripts/previews/record-live.mjs)",
+  "createdAt": "2026-12-05T22:27:18.308Z"
+}

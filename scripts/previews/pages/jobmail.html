@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Synthetic demo of the JobMail CLI in the palette of its architecture diagram.
+     Output lines follow the real print formats of scripts/sync and scripts/classify;
+     the address is the README's own placeholder and every mail id, company and role is invented. -->
+<html lang="es" data-loop="9" data-poster="8">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+:root { --T: 9s; }
+.term {
+  --bg: #0f172a; --line: #334155; --text: #e2e8f0; --muted: #94a3b8; --cyan: #22d3ee; --cyan2: #67e8f9; --ok: #4ade80; --warn: #fbbf24;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'JetBrainsMono NFM', ui-monospace, monospace; font-size: 13.5px; line-height: 1.6;
+}
+.tbar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.tbar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+.tbar span { margin-left: 8px; }
+.out { padding: 16px 20px; }
+.p { color: var(--cyan); }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .mu { color: var(--muted); } .c { color: var(--cyan2); }
+.l { white-space: pre-wrap; }
+.cmd { white-space: pre; }
+.gap { height: 10px; }
+.review { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgb(251 191 36 / 0.1); color: #fbbf24; font-size: 13px; }
+.n .b { transform: translateY(100%); }
+
+.labels { position: absolute; inset: 0; background: #0b1222; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; padding: 22px 20px; }
+.labels h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.labels p { color: #94a3b8; font-size: 13px; margin-bottom: 16px; }
+.lab { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 8px; font-size: 14px; }
+.lab i { width: 12px; height: 12px; border-radius: 3px; background: var(--k); }
+.lab b { font-weight: 600; } .lab b small { color: #94a3b8; font-weight: 400; }
+.n { position: relative; width: 22px; height: 20px; overflow: hidden; font-family: 'JetBrainsMono NFM', monospace; font-weight: 700; text-align: right; color: #67e8f9; }
+.n span { position: absolute; right: 0; top: 0; line-height: 20px; }
+.lab.scam { --k: #f87171; }
+</style>
+</head>
+<body>
+<div class="sheet" style="left:40px; top:40px; width:800px; height:650px"><div class="screen"><div class="term">
+  <div class="tbar"><i></i><i></i><i></i><span>jobmail — zsh</span></div>
+  <div class="out">
+    <div data-cue="type" class="cmd" data-at="0.3"><span class="p">❯</span> make sync</div>
+    <div class="l" data-at="0.9"><span class="ok">[✓]</span> ana@gmail.com: +12 nuevos · 3 descartados (SPAM/TRASH) · 0 errores · 2 páginas · historyId=8123456789 (1.2s)</div>
+    <div class="gap"></div>
+    <div data-cue="type" class="cmd" data-at="1.5"><span class="p">❯</span> make classify ARGS="--limit 5 --apply-labels"</div>
+    <div class="l mu" data-at="2.2">[·] 5 correos sin clasificar.</div>
+    <div class="gap"></div>
+    <div class="l" data-at="2.8"><span class="ok">[✓]</span> id=4102 → <span class="c">oferta_laboral</span> 0.93 · Acme · Backend Python</div>
+    <div class="l" data-at="3.5"><span class="ok">[✓]</span> id=4103 → <span class="c">reclutador_respuesta</span> 0.88 · Globex · Full Stack</div>
+    <div class="l" data-at="4.2"><span class="ok">[✓]</span> id=4104 → <span class="c">otro</span> 1.00 · remitente y destinatario del mismo dominio</div>
+    <div class="l" data-at="4.9"><span class="warn">[⚠]</span> id=4105 → <span class="c">scam_sospechoso</span> 0.54 · pide un pago por adelantado (marcado para revisión)</div>
+    <div class="l" data-at="5.6"><span class="ok">[✓]</span> id=4106 → <span class="c">proceso_activo</span> 0.91 · Initech · Platform Engineer</div>
+    <div class="gap"></div>
+    <div class="l" data-at="6.3"><span class="ok">[✓]</span> 5 clasificados | oferta_laboral: 1, reclutador_respuesta: 1, proceso_activo: 1, scam_sospechoso: 1, otro: 1 · 1 con confianza baja (revisión manual) · 1 por regla (0 tokens) · 5 etiquetados en Gmail</div>
+  </div>
+</div></div></div>
+
+<div class="sheet" style="left:880px; top:40px; width:360px; height:650px"><div class="screen"><div class="labels">
+  <h3>Etiquetas en Gmail</h3>
+  <p>JobTracker/* · se crean solas si faltan</p>
+  <div class="lab" style="--k:#22d3ee" data-cue="glow" data-at="2.9"><i></i><b><small>JobTracker/</small>oferta_laboral</b><span class="n"><span class="a" data-cue="out" data-at="2.9">0</span><span class="b" data-cue="in" data-at="2.9">1</span></span></div>
+  <div class="lab" style="--k:#a78bfa" data-cue="glow" data-at="3.6"><i></i><b><small>JobTracker/</small>reclutador_respuesta</b><span class="n"><span class="a" data-cue="out" data-at="3.6">0</span><span class="b" data-cue="in" data-at="3.6">1</span></span></div>
+  <div class="lab" style="--k:#4ade80" data-cue="glow" data-at="5.7"><i></i><b><small>JobTracker/</small>proceso_activo</b><span class="n"><span class="a" data-cue="out" data-at="5.7">0</span><span class="b" data-cue="in" data-at="5.7">1</span></span></div>
+  <div class="lab scam" data-cue="glow" data-at="5.0"><i></i><b><small>JobTracker/</small>scam_sospechoso</b><span class="n"><span class="a" data-cue="out" data-at="5.0">0</span><span class="b" data-cue="in" data-at="5.0">1</span></span></div>
+  <div class="lab" style="--k:#94a3b8" data-cue="glow" data-at="4.3"><i></i><b><small>JobTracker/</small>otro</b><span class="n"><span class="a" data-cue="out" data-at="4.3">0</span><span class="b" data-cue="in" data-at="4.3">1</span></span></div>
+  <div class="review" data-cue="fade" data-at="5.0">1 correo con confianza 0.54, por debajo del umbral 0.6: queda para revisión manual.</div>
+</div></div></div>
+
+<p class="demo-token agents"><i></i>Datos inventados · Invented data</p>
+<script src="_timeline.js"></script>
+</body>
+</html>

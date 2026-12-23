@@ -1,0 +1,198 @@
+<!doctype html>
+<!-- Synthetic demo: an abstract IBM i (AS/400) -> .NET Minimal API -> Vue flow.
+     No bank name, branding, screens or data: every field below is invented. -->
+<html lang="es" data-loop="8" data-poster="6.6">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'Hepta Slab'; src: url('../../../node_modules/@fontsource-variable/hepta-slab/files/hepta-slab-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Atkinson Next'; src: url('../../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../../../node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../../../node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+
+:root {
+  --walnut: #1a120c; --stock: #f3f1ec; --stock-shade: #e4e0d7; --chip: #8a8379;
+  --ink: #1b1714; --ink-soft: #4a423b; --ink-faint: #6e655c;
+  --cobalt: #2453a3; --cobalt-deep: #183a75; --wood: #d9c3a0; --jade: #2e7a57;
+  --T: 8s;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 800px; overflow: hidden; }
+body {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgb(255 217 160 / 0.2), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55)),
+    url('../../../public/textures/walnut_albedo.webp') center / 1100px;
+  background-color: var(--walnut);
+  font-family: 'Atkinson Next', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.card {
+  position: absolute; top: 96px; width: 340px; height: 500px;
+  border-radius: 14px; overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgb(27 23 20 / 0.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(27 23 20 / 0.02) 0 1px, transparent 1px 3px),
+    var(--stock);
+  box-shadow: 0 0 0 1px rgb(95 89 81 / 0.55), 0 2px 2px rgb(10 6 3 / 0.4), 0 18px 34px -12px rgb(10 6 3 / 0.75);
+}
+.c1 { left: 60px; } .c2 { left: 470px; } .c3 { left: 880px; }
+.band {
+  display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 20px;
+  background: var(--cobalt); color: #fff; border-bottom: 3px solid var(--cobalt-deep);
+}
+.band i { width: 16px; height: 16px; background: #fff; border-radius: 2px; flex: none; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15); }
+.band h2 { font-family: 'Hepta Slab', serif; font-weight: 700; font-size: 23px; letter-spacing: -0.01em; }
+.sub { padding: 14px 20px 0; font-size: 15px; color: var(--ink-soft); }
+.art { position: absolute; left: 16px; right: 16px; top: 120px; bottom: 16px; border-radius: 8px; overflow: hidden; }
+.mono { font-family: 'Atkinson Mono', ui-monospace, monospace; }
+
+/* 1 · 5250 green screen */
+.green { background: #08110a; color: #3ad06a; font-size: 13.5px; line-height: 1.75; padding: 14px 14px; box-shadow: inset 0 0 0 1px #1d3a24; }
+.green .hdr { display: flex; justify-content: space-between; color: #e8f5ea; }
+.green .ttl { text-align: center; color: #e8f5ea; margin-bottom: 14px; }
+.green .row { white-space: pre; }
+.green .row b { font-weight: 400; color: #e8f5ea; }
+.green .hit { animation: hit var(--T) linear infinite; }
+.green .keys { position: absolute; left: 14px; right: 14px; bottom: 12px; color: #4fa3ff; white-space: pre; }
+.green .cur { display: inline-block; width: 9px; height: 15px; background: #3ad06a; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes hit { 0%, 4% { background: transparent; color: inherit; } 5%, 13% { background: #3ad06a; color: #08110a; } 14%, 100% { background: transparent; color: inherit; } }
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* 2 · API */
+.api { background: #fff; box-shadow: inset 0 0 0 1px var(--stock-shade); padding: 16px; font-size: 14px; line-height: 1.7; }
+.req { display: flex; gap: 10px; align-items: center; }
+.verb { background: var(--jade); color: #fff; font-weight: 700; padding: 1px 8px; border-radius: 4px; font-size: 13px; }
+.path { overflow: hidden; white-space: nowrap; width: 0; animation: type var(--T) steps(22) infinite; color: var(--ink); }
+@keyframes type { 0%, 30% { width: 0; } 37%, 90% { width: 22ch; } 96%, 100% { width: 0; } }
+.status { margin: 12px 0 10px; display: inline-flex; gap: 8px; align-items: center; color: var(--jade); font-weight: 700; animation: show var(--T) infinite; --a: 38%; }
+.status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--jade); }
+.json div { opacity: 0; animation: line var(--T) infinite; white-space: pre; color: var(--ink-soft); }
+.json .k { color: var(--cobalt); } .json .s { color: #8f241c; }
+.json div:nth-child(1) { animation-name: l1; } .json div:nth-child(2) { animation-name: l2; } .json div:nth-child(3) { animation-name: l3; }
+.json div:nth-child(4) { animation-name: l4; } .json div:nth-child(5) { animation-name: l5; } .json div:nth-child(6) { animation-name: l6; }
+@keyframes show { 0%, 38% { opacity: 0; } 40%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l1 { 0%, 40% { opacity: 0; } 41%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l2 { 0%, 42% { opacity: 0; } 43%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l3 { 0%, 44% { opacity: 0; } 45%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l4 { 0%, 46% { opacity: 0; } 47%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l5 { 0%, 48% { opacity: 0; } 49%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+@keyframes l6 { 0%, 50% { opacity: 0; } 51%, 91% { opacity: 1; } 95%, 100% { opacity: 0; } }
+.oas { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 8px; font-size: 13px; color: var(--ink-faint); }
+.oas span { padding: 3px 10px; border-radius: 999px; background: var(--stock); box-shadow: inset 0 0 0 1px var(--stock-shade); }
+
+/* 3 · Vue screen */
+.vue { background: #f7f8fa; box-shadow: inset 0 0 0 1px var(--stock-shade); }
+.vbar { height: 40px; background: #1f2a37; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #e5e7eb; font-size: 14px; font-weight: 600; }
+.vbar i { width: 10px; height: 10px; border-radius: 50%; background: #42b883; }
+.vbody { padding: 14px; }
+.search { height: 34px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d6dae0; display: flex; align-items: center; padding: 0 10px; font-size: 13px; color: #6b7280; }
+.search span { overflow: hidden; white-space: nowrap; width: 0; color: #111827; animation: type2 var(--T) steps(4) infinite; }
+@keyframes type2 { 0%, 66% { width: 0; } 70%, 91% { width: 4ch; } 95%, 100% { width: 0; } }
+.thead, .tr { display: grid; grid-template-columns: 56px 1fr 72px; gap: 8px; align-items: center; padding: 0 8px; }
+.thead { margin-top: 14px; font-size: 12px; color: #6b7280; font-weight: 600; height: 28px; border-bottom: 1px solid #e5e7eb; }
+.tr { height: 40px; border-bottom: 1px solid #eef0f3; font-size: 13.5px; color: #111827; }
+.sk { height: 9px; border-radius: 5px; background: #e5e7eb; }
+.tr.new { animation: rowin var(--T) infinite; background: #fff; }
+@keyframes rowin { 0%, 72% { opacity: 0; transform: translateY(-8px); background: #fff; } 75% { opacity: 1; transform: none; background: #dbeafe; } 84%, 91% { opacity: 1; background: #fff; } 95%, 100% { opacity: 0; } }
+.pill { justify-self: start; font-size: 12px; font-weight: 700; color: #166534; background: #dcfce7; border-radius: 999px; padding: 2px 9px; }
+
+/* Tracks inlaid in the table + one cube at constant speed between hubs */
+svg.tracks { position: absolute; inset: 0; }
+.groove { fill: none; stroke: #0d0805; stroke-width: 16; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+.rail { fill: none; stroke: var(--cobalt); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.hub { fill: var(--wood); stroke: #8a6d45; stroke-width: 2; }
+.cube {
+  position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 4px;
+  background: linear-gradient(145deg, #3b6fc6, var(--cobalt) 55%, var(--cobalt-deep));
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  offset-rotate: 0deg; opacity: 0;
+}
+.cube.a { offset-path: path('M270 596 V632 L298 660 H572 L600 632 V596'); animation: runA var(--T) infinite; }
+.cube.b { offset-path: path('M680 596 V632 L708 660 H982 L1010 632 V596'); animation: runB var(--T) infinite; }
+@keyframes runA {
+  0%, 14% { offset-distance: 0%; opacity: 0; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  15% { offset-distance: 4%; opacity: 1; animation-timing-function: linear; }
+  29% { offset-distance: 96%; opacity: 1; animation-timing-function: cubic-bezier(0,0,.2,1); }
+  31% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes runB {
+  0%, 52% { offset-distance: 0%; opacity: 0; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  53% { offset-distance: 4%; opacity: 1; animation-timing-function: linear; }
+  67% { offset-distance: 96%; opacity: 1; animation-timing-function: cubic-bezier(0,0,.2,1); }
+  69% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
+
+.label {
+  position: absolute; left: 60px; bottom: 34px; display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 16px 7px 12px; border-radius: 999px; background: var(--wood); color: var(--ink);
+  font-size: 15px; font-weight: 700; box-shadow: 0 2px 3px rgb(0 0 0 / 0.5), inset 0 -2px 0 rgb(0 0 0 / 0.12);
+}
+.label i { width: 13px; height: 13px; border-radius: 2px; background: var(--cobalt); }
+</style>
+</head>
+<body>
+<svg class="tracks" width="1280" height="800" aria-hidden="true">
+  <path class="groove" d="M270 596 V632 L298 660 H572 L600 632 V596" />
+  <path class="rail" d="M270 596 V632 L298 660 H572 L600 632 V596" />
+  <path class="groove" d="M680 596 V632 L708 660 H982 L1010 632 V596" />
+  <path class="rail" d="M680 596 V632 L708 660 H982 L1010 632 V596" />
+  <circle class="hub" cx="270" cy="604" r="11" /><circle class="hub" cx="600" cy="604" r="11" />
+  <circle class="hub" cx="680" cy="604" r="11" /><circle class="hub" cx="1010" cy="604" r="11" />
+</svg>
+
+<section class="card c1">
+  <header class="band"><i></i><h2>IBM i · AS/400</h2></header>
+  <p class="sub">Programa RPG sobre DB2</p>
+  <div class="art green mono">
+    <div class="hdr"><span>DEMO010R</span><span>05/12/26</span></div>
+    <div class="ttl">Consulta de registro</div>
+    <div class="row hit">Registro . . . :  <b>0001</b></div>
+    <div class="row">Descripción  . :  <b>REGISTRO DEMO</b></div>
+    <div class="row">Estado . . . . :  <b>A</b></div>
+    <div class="row">Alta . . . . . :  <b>2026-12-05</b></div>
+    <div class="row">&nbsp;</div>
+    <div class="row">===&gt; <span class="cur"></span></div>
+    <div class="keys">F3=Salir  F5=Renovar  F12=Cancelar</div>
+  </div>
+</section>
+
+<section class="card c2">
+  <header class="band"><i></i><h2>.NET Minimal API</h2></header>
+  <p class="sub">Expone la función del core como REST</p>
+  <div class="art api mono">
+    <div class="req"><span class="verb">GET</span><span class="path">/api/registros/0001</span></div>
+    <div class="status">200 OK</div>
+    <div class="json">
+      <div>{</div>
+      <div>  <span class="k">"id"</span>: <span class="s">"0001"</span>,</div>
+      <div>  <span class="k">"descripcion"</span>: <span class="s">"Registro demo"</span>,</div>
+      <div>  <span class="k">"estado"</span>: <span class="s">"activo"</span>,</div>
+      <div>  <span class="k">"alta"</span>: <span class="s">"2026-12-05"</span></div>
+      <div>}</div>
+    </div>
+    <div class="oas"><span>C#</span><span>OpenAPI</span><span>Docker</span></div>
+  </div>
+</section>
+
+<section class="card c3">
+  <header class="band"><i></i><h2>Vue 3</h2></header>
+  <p class="sub">Pantalla web de operaciones internas</p>
+  <div class="art vue">
+    <div class="vbar"><i></i>Registros</div>
+    <div class="vbody">
+      <div class="search">Buscar:&nbsp;<span class="mono">0001</span></div>
+      <div class="thead"><span>ID</span><span>Descripción</span><span>Estado</span></div>
+      <div class="tr new"><span class="mono">0001</span><span>Registro demo</span><span class="pill">Activo</span></div>
+      <div class="tr"><span class="sk" style="width:36px"></span><span class="sk" style="width:70%"></span><span class="sk" style="width:48px"></span></div>
+      <div class="tr"><span class="sk" style="width:36px"></span><span class="sk" style="width:55%"></span><span class="sk" style="width:48px"></span></div>
+      <div class="tr"><span class="sk" style="width:36px"></span><span class="sk" style="width:62%"></span><span class="sk" style="width:48px"></span></div>
+      <div class="tr"><span class="sk" style="width:36px"></span><span class="sk" style="width:44%"></span><span class="sk" style="width:48px"></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="cube a"></div>
+<div class="cube b"></div>
+<p class="label"><i></i>Datos inventados · Invented data</p>
+</body>
+</html>

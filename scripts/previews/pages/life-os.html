@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Synthetic demo of the Life OS PWA (web/src) in its own palette.
+     Every event, mail and offer below is invented; nothing comes from the lifeos schema. -->
+<html lang="es" data-loop="8" data-poster="6.2">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_table.css">
+<style>
+.app {
+  --bg: #0f1115; --card: #181b22; --line: #262a33; --text: #e8eaf0; --muted: #8b93a3; --accent: #7aa2ff; --accent-ink: #0b1020; --warn: #ff9b9b;
+  position: absolute; inset: 0; background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.top { display: flex; align-items: center; gap: 10px; padding: 46px 18px 12px; }
+.logo { width: 26px; height: 26px; border-radius: 8px; background: #181b22; box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; }
+.logo b { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--accent); display: grid; place-items: center; }
+.logo b::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.top h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 6px; padding: 0 18px 12px; }
+.tabs span { padding: 7px 13px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-weight: 600; font-size: 13px; }
+.tabs span.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.body { padding: 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.btn { height: 48px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; display: grid; place-items: center; animation: press var(--T) infinite; }
+@keyframes press { 0%, 8% { transform: none; filter: none; } 10% { transform: scale(0.97); filter: brightness(0.9); } 13%, 100% { transform: none; filter: none; } }
+.summary { color: var(--text); line-height: 1.5; font-size: 13.5px; }
+.summary p { overflow: hidden; white-space: nowrap; clip-path: inset(0 100% 0 0); animation: wipe var(--T) infinite; }
+.summary p:nth-child(2) { animation-name: wipe2; } .summary p:nth-child(3) { animation-name: wipe3; }
+@keyframes wipe { 0%, 15% { clip-path: inset(0 100% 0 0); } 24%, 94% { clip-path: inset(0 0 0 0); } 99%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes wipe2 { 0%, 24% { clip-path: inset(0 100% 0 0); } 33%, 94% { clip-path: inset(0 0 0 0); } 99%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes wipe3 { 0%, 33% { clip-path: inset(0 100% 0 0); } 41%, 94% { clip-path: inset(0 0 0 0); } 99%, 100% { clip-path: inset(0 100% 0 0); } }
+.summary .k { color: var(--accent); font-weight: 700; }
+.day { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin-top: 4px; }
+.ev { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; opacity: 0; animation: evin var(--T) infinite; }
+.ev time { color: var(--accent); font-weight: 700; }
+.ev small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+.ev:nth-of-type(2) { animation-name: evin2; } .ev:nth-of-type(3) { animation-name: evin3; } .ev:nth-of-type(4) { animation-name: evin4; }
+@keyframes evin { 0%, 43% { opacity: 0; transform: translateY(10px); } 47%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes evin2 { 0%, 46% { opacity: 0; transform: translateY(10px); } 50%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes evin3 { 0%, 49% { opacity: 0; transform: translateY(10px); } 53%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes evin4 { 0%, 52% { opacity: 0; transform: translateY(10px); } 56%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+
+/* Jobs funnel */
+.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chip { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+.chip.hot { border-color: var(--accent); color: var(--text); }
+.count { position: relative; height: 20px; width: 22px; overflow: hidden; text-align: right; font-weight: 800; color: var(--accent); font-size: 16px; }
+.count span { position: absolute; right: 0; top: 0; line-height: 20px; }
+.count .a { animation: outN var(--T) infinite; } .count .b { animation: inN var(--T) infinite; transform: translateY(100%); }
+@keyframes outN { 0%, 52% { transform: none; } 55%, 94% { transform: translateY(-100%); } 97%, 100% { transform: none; } }
+@keyframes inN { 0%, 52% { transform: translateY(100%); } 55%, 94% { transform: none; } 97%, 100% { transform: translateY(100%); } }
+.lane { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin-top: 6px; }
+.offer { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.offer b { font-weight: 700; font-size: 14px; }
+.offer small { color: var(--muted); font-size: 12px; }
+.score { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.mover { position: relative; animation: move var(--T) infinite; z-index: 2; }
+@keyframes move {
+  0%, 36% { transform: none; box-shadow: none; }
+  40% { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 22px rgb(0 0 0 / 0.5); animation-timing-function: cubic-bezier(.65,0,.35,1); }
+  51% { transform: translateY(166px) scale(1.02); box-shadow: 0 12px 22px rgb(0 0 0 / 0.5); }
+  53%, 92% { transform: translateY(160px); box-shadow: none; }
+  97%, 100% { transform: none; }
+}
+.ghost { height: 64px; border-radius: 14px; border: 1.5px dashed var(--line); }
+.tag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #1f2533; color: var(--accent); font-size: 11.5px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="phone" style="left:340px"><div class="screen"><div class="app">
+  <header class="top"><span class="logo"><b></b></span><h1>Life OS</h1></header>
+  <nav class="tabs"><span class="on">Hoy</span><span>Empleo</span><span>Bandeja</span></nav>
+  <div class="body">
+    <div class="btn">¿Qué tengo esta semana?</div>
+    <div class="card summary">
+      <p>Semana tranquila: <span class="k">4 eventos</span>, 2 por la tarde.</p>
+      <p><span class="k">9 correos</span> sin ruido, 1 factura por revisar.</p>
+      <p>Una entrevista el jueves a las <span class="k">10:00</span>.</p>
+    </div>
+    <p class="day">LUNES 8 DIC</p>
+    <div class="card ev"><time>09:00</time><span>Standup del equipo<small>Calendar · 15 min</small></span></div>
+    <div class="card ev"><time>16:30</time><span>Revisión de sprint<small>Calendar · 1 h</small></span></div>
+    <p class="day">JUEVES 11 DIC</p>
+    <div class="card ev"><time>10:00</time><span>Entrevista técnica · Acme<small>Empleo · videollamada</small></span></div>
+    <div class="card ev"><time>18:00</time><span>Clase de francés<small>Calendar · 1 h</small></span></div>
+  </div>
+</div></div></div>
+
+<div class="phone" style="left:760px"><div class="screen"><div class="app">
+  <header class="top"><span class="logo"><b></b></span><h1>Life OS</h1></header>
+  <nav class="tabs"><span>Hoy</span><span class="on">Empleo</span><span>Bandeja</span></nav>
+  <div class="body">
+    <div class="chips">
+      <div class="chip">Nuevas <span class="count"><span>12</span></span></div>
+      <div class="chip">Guardadas <span class="count"><span class="a">4</span><span class="b">3</span></span></div>
+      <div class="chip">Postulé <span class="count"><span>3</span></span></div>
+      <div class="chip hot">Entrevista <span class="count"><span class="a">1</span><span class="b">2</span></span></div>
+    </div>
+    <p class="lane">GUARDADAS</p>
+    <div class="card offer mover"><b>Senior Full Stack Engineer</b><span class="score">92</span><small>Acme · Remoto · .NET + Vue</small></div>
+    <div class="card offer"><b>Backend Developer</b><span class="score">81</span><small>Globex · Remoto · Node</small></div>
+    <p class="lane">ENTREVISTA</p>
+    <div class="ghost"></div>
+    <div class="card offer"><b>Platform Engineer</b><span class="score">88</span><small>Initech · Remoto · Docker<br><span class="tag">jueves 10:00</span></small></div>
+  </div>
+</div></div></div>
+
+<p class="demo-token agents"><i></i>Datos inventados · Invented data</p>
+</body>
+</html>

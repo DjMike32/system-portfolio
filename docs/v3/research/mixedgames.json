@@ -1,0 +1,310 @@
+{
+  "id": "mixedgames",
+  "name": "Mixed Games — tienda, panel admin y marketing",
+  "paths": [
+    "/home/djmike/projects/mixedgames/tienda",
+    "/home/djmike/projects/mixedgames/admin",
+    "/home/djmike/projects/mixedgames/marketing"
+  ],
+  "kind": "ecommerce",
+  "status": "live",
+  "oneLinerEs": "Tienda en línea de juegos de mesa en Honduras con checkout, seguimiento de pedidos, facturación automática y un panel administrativo con pedidos en vivo protegido por RLS. Todo corre en Astro, Vue y Supabase.",
+  "oneLinerEn": "An online board-game store for Honduras with checkout, order tracking, automatic invoicing and an RLS-protected admin panel with live orders, built on Astro, Vue and Supabase.",
+  "problemEs": "Mixed Games trae a Honduras juegos de mesa difíciles de conseguir. Recibe pedidos por WhatsApp y su público descubre juegos en Instagram y TikTok (marketing/PRODUCT.md). Necesitaba un catálogo público que cargue rápido, con precios en lempiras y stock real. También un flujo de pedido que no dependa de lo que calcule el navegador, una forma de que el cliente consulte su pedido y su factura sin crear cuenta, y un panel para que el dueño cargue productos y fotos y gestione pedidos desde el celular.",
+  "problemEn": "Mixed Games imports board games that are hard to find in Honduras. It takes orders over WhatsApp, and its audience discovers games on Instagram and TikTok (marketing/PRODUCT.md). It needed a fast public catalog with prices in lempiras and real stock, an order flow that does not trust totals computed in the browser, a way for customers to check their order and invoice without creating an account, and a back office where the owner can upload products and photos and manage orders from a phone.",
+  "builtEs": [
+    "Tienda Astro con islas Vue y 7 rutas: inicio/catálogo, /checkout, /pedido, /factura, /mis-pedidos, 404 y sitemap.xml generado (tienda/src/pages).",
+    "Catálogo con filtro por categoría, búsqueda y orden. Los filtros se sincronizan con la URL mediante history.replaceState y hay botón de 'agregar rápido' (tienda/src/components/GameCatalog.vue).",
+    "Modal de detalle con carrusel de imágenes y video de YouTube embebido con youtube-nocookie (GameDetailModal.vue, src/lib/video.js).",
+    "Carrito y lista de deseos guardados en localStorage y compartidos entre islas Vue. La lista se puede compartir por WhatsApp o con navigator.share (src/lib/cart.js, wishlist.js, WishlistWidget.vue, SharedWishlistModal.vue).",
+    "Quiz recomendador '¿Qué juego te toca hoy?' que puntúa los juegos según jugadores, duración y ocasión (GameQuiz.vue).",
+    "Checkout con autoguardado del borrador. El pedido se crea con la RPC create_order (CheckoutForm.vue, src/lib/checkout-draft.js, src/lib/orders.js).",
+    "Seguimiento del pedido con un enlace privado por token que se refresca cada 15 s, más una factura imprimible (OrderStatus.vue, InvoiceView.vue).",
+    "'Mis pedidos': recupera los pedidos del dispositivo guardando solo número, token, total y fecha, sin datos personales (src/lib/recent-orders.js).",
+    "SEO: Open Graph y Twitter cards, JSON-LD, sitemap, robots y web manifest. También tema claro/oscuro, focus trap en diálogos, toasts globales y animaciones de aparición que respetan prefers-reduced-motion (Layout.astro, focus-trap.js, reveal.js, ThemeToggle.vue).",
+    "Modo demo: sin credenciales de Supabase, la tienda y el panel funcionan con datos de ejemplo (tienda/src/data/mock-games.js, admin/src/lib/api.js).",
+    "Panel admin (Vue 3 + Vite) con login de Supabase Auth y CRUD de productos y categorías, con tabla, filtros y estadísticas (admin/src/views/ProductsView.vue, CategoriesView.vue).",
+    "Selector de imágenes conectado a Supabase Storage: subir archivo, foto con la cámara del celular, galería del bucket o URL. Las miniaturas se reordenan arrastrándolas con ratón o con el dedo (ProductImagePicker.vue).",
+    "Editor de recorte estilo WhatsApp hecho en canvas: zoom con pellizco o rueda, rotación, proporción 4:3 o 16:9 y vista previa en vivo que imita la tarjeta de la tienda. Exporta un JPEG de 1200 px de ancho (ImageCropModal.vue).",
+    "Pedidos en vivo en el panel vía Supabase Realtime. Solo ofrece los cambios de estado válidos, guarda el número de guía y abre WhatsApp con el mensaje ya escrito para cada estado (OrdersView.vue, admin/src/lib/api.js).",
+    "Pipeline de imágenes en Python: recortes con fondo transparente y reflejo, variantes, normalización del catálogo, banners de 1080x1350 y upscaling 4x con Real-ESRGAN en ONNX usando tiles (tienda/scripts/*.py).",
+    "Marketing: banners en HTML renderizados a PNG con Playwright, y logo 3D procedural en Blender a partir de SVG trazados (marketing/banners, marketing/PRODUCT.md, marketing/3d/scripts/mg3d.py)."
+  ],
+  "builtEn": [
+    "Astro store with Vue islands and 7 routes: home/catalog, /checkout, /pedido (order status), /factura (invoice), /mis-pedidos (my orders), 404 and a generated sitemap.xml (tienda/src/pages).",
+    "Catalog with category filter, search and sorting. Filters stay in sync with the URL through history.replaceState, plus a quick-add button (tienda/src/components/GameCatalog.vue).",
+    "Product detail modal with an image carousel and a YouTube embed served from youtube-nocookie (GameDetailModal.vue, src/lib/video.js).",
+    "Cart and wishlist kept in localStorage and shared across Vue islands. The wishlist can be shared over WhatsApp or navigator.share (src/lib/cart.js, wishlist.js, WishlistWidget.vue, SharedWishlistModal.vue).",
+    "'Which game should you play today?' quiz that scores games by player count, duration and occasion (GameQuiz.vue).",
+    "Checkout that autosaves its draft and creates the order through the create_order RPC (CheckoutForm.vue, src/lib/checkout-draft.js, src/lib/orders.js).",
+    "Order tracking through a private token link that refreshes every 15 s, plus a printable invoice (OrderStatus.vue, InvoiceView.vue).",
+    "'My orders' recovery list that stores only order number, token, total and date on the device, with no personal data (src/lib/recent-orders.js).",
+    "SEO: Open Graph and Twitter cards, JSON-LD, sitemap, robots and web manifest. Also light/dark theme, focus-trapped dialogs, global toasts and scroll-reveal motion that respects prefers-reduced-motion (Layout.astro, focus-trap.js, reveal.js, ThemeToggle.vue).",
+    "Demo mode: without Supabase credentials, both the store and the admin run on mock data (tienda/src/data/mock-games.js, admin/src/lib/api.js).",
+    "Admin SPA (Vue 3 + Vite) with Supabase Auth login and product/category CRUD, including a table, filters and stats (admin/src/views/ProductsView.vue, CategoriesView.vue).",
+    "Supabase Storage image picker: upload a file, take a phone camera shot, pick from the bucket gallery or paste a URL. Thumbnails can be reordered by mouse or touch drag (ProductImagePicker.vue).",
+    "WhatsApp-style canvas crop editor with pinch/wheel zoom, rotation, 4:3 or 16:9 aspect and a live preview that mimics the store card. It exports a 1200 px wide JPEG (ImageCropModal.vue).",
+    "Live orders board through Supabase Realtime. It offers only valid status changes, stores the courier tracking number and opens WhatsApp with a pre-written message for each status (OrdersView.vue, admin/src/lib/api.js).",
+    "Python image pipeline: transparent-background cutouts with a floor reflection, variants, catalog normalization, 1080x1350 promo banners and 4x Real-ESRGAN ONNX upscaling with tiling (tienda/scripts/*.py).",
+    "Marketing: HTML banners rendered to PNG with Playwright, and a procedural 3D logo built in Blender from traced SVGs (marketing/banners, marketing/PRODUCT.md, marketing/3d/scripts/mg3d.py)."
+  ],
+  "hardPartsEs": [
+    "La base de datos es la autoridad del pedido. create_order es una función PL/pgSQL SECURITY DEFINER: valida cada campo, la cantidad (1 a 20), el formato UUID, las líneas duplicadas y el stock, toma los precios de games y fija el envío en L 90. El navegador solo muestra una estimación (admin/supabase/2026-11-16-orders.sql, tienda/src/lib/orders.js).",
+    "Máquina de estados de pedidos en un trigger BEFORE UPDATE: solo acepta las transiciones válidas y protege los campos que escribe la base. El stock se descuenta una sola vez al pagar y se repone si se cancela antes del envío. La factura FC-00001 sale de una secuencia una sola vez, y un trigger AFTER UPDATE registra el historial en order_events (2026-11-16-orders.sql).",
+    "Acceso sin cuenta: el público no puede tocar las tablas de pedidos. Solo entra por dos RPC, create_order y order_access(token), y order_access devuelve el pedido sin id, sin token y sin stock_deducted (2026-11-16-orders.sql).",
+    "RLS por lista de administradores: la tabla admins y la función is_admin() protegen la escritura en games, categories, orders y el bucket product-images. Antes bastaba con estar autenticado, lo que dejaba el catálogo abierto a usuarios de otras apps que compartían la base. Luego se extendió is_admin() a las demás políticas del proyecto y se cerró el registro público (admin/supabase/2026-11-16-admins.sql, 2026-11-24-security-hardening.sql, ../INVENTARIO-PROYECTOS.md).",
+    "Límite anti-spam dentro de la base: 3 pedidos por hora por teléfono normalizado y 30 cada 10 minutos en total (2026-11-16-orders.sql, commit del admin 'seguridad: límite anti-spam de pedidos y políticas solo-admin').",
+    "Prueba SQL transaccional con 32 asserts que cubre totales, validaciones, stock, factura, transiciones inválidas, que anon no pueda leer ni insertar y que un no-admin no vea pedidos. Siempre termina con OK_ROLLBACK, así que no deja datos (admin/supabase/tests/orders.test.sql). Se suman 29 pruebas Vitest de la lógica de pedidos (tienda/src/lib/*.test.js).",
+    "Editor de recorte en canvas con gestos táctiles (pointer events), rotación y exportación a JPEG de 1200 px, más arrastre táctil para reordenar el carrusel (admin/src/components/ImageCropModal.vue, ProductImagePicker.vue).",
+    "Separación de un proyecto Supabase que la tienda compartía con una clínica dental, meal-plater, nutriplan y tablas sobrantes de otra tienda. Se hizo con una migración de limpieza después de un respaldo completo, y el proyecto quedó exclusivo de Mixed Games (../INVENTARIO-PROYECTOS.md, ../meal-plater/docs/migracion/inventario-supabase.md)."
+  ],
+  "hardPartsEn": [
+    "The database owns the order. create_order is a SECURITY DEFINER PL/pgSQL function that validates every field, quantity (1 to 20), UUID format, duplicate lines and stock, takes prices from games and fixes shipping at L 90. The browser only shows an estimate (admin/supabase/2026-11-16-orders.sql, tienda/src/lib/orders.js).",
+    "Order state machine in a BEFORE UPDATE trigger: it allows only valid transitions and protects database-owned columns. Stock is deducted exactly once on payment and restocked if the order is cancelled before shipping. The FC-00001 invoice number comes from a sequence and is issued once, and an AFTER UPDATE trigger writes the order_events audit log (2026-11-16-orders.sql).",
+    "Account-less access: the public cannot touch the order tables. It only reaches two RPCs, create_order and order_access(token), and order_access returns the order without id, token or stock_deducted (2026-11-16-orders.sql).",
+    "Allow-list RLS: an admins table and is_admin() gate writes to games, categories, orders and the product-images bucket. Before this, being authenticated was enough, which left the catalog open to users of other apps sharing the database. is_admin() was later applied to the project's remaining policies and public signup was disabled (admin/supabase/2026-11-16-admins.sql, 2026-11-24-security-hardening.sql, ../INVENTARIO-PROYECTOS.md).",
+    "In-database rate limiting: 3 orders per hour per normalized phone number and 30 per 10 minutes overall (2026-11-16-orders.sql, admin commit 'seguridad: límite anti-spam de pedidos y políticas solo-admin').",
+    "Transactional SQL test with 32 asserts covering totals, validation, stock, invoicing, invalid transitions, anon read/insert denial and non-admin visibility. It always ends in OK_ROLLBACK, so it leaves no data (admin/supabase/tests/orders.test.sql). On top of that, 29 Vitest tests cover the client-side order logic (tienda/src/lib/*.test.js).",
+    "Canvas crop editor with touch gestures (pointer events), rotation and 1200 px JPEG export, plus touch drag-and-drop to reorder the image carousel (admin/src/components/ImageCropModal.vue, ProductImagePicker.vue).",
+    "Split a Supabase project the store shared with a dental clinic, meal-plater, nutriplan and another store's leftover tables, using a cleanup migration after a full backup, leaving it exclusive to Mixed Games (../INVENTARIO-PROYECTOS.md, ../meal-plater/docs/migracion/inventario-supabase.md)."
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "Tienda (storefront)",
+        "role": "Static Astro pages with hydrated Vue islands for catalog, cart, wishlist, quiz, checkout, order status and invoice",
+        "tech": "Astro 7, Vue 3, supabase-js, canvas-confetti"
+      },
+      {
+        "name": "Admin panel",
+        "role": "Authenticated SPA for product/category CRUD, image upload and crop, live order management",
+        "tech": "Vue 3, Vite 6, supabase-js"
+      },
+      {
+        "name": "Supabase Postgres",
+        "role": "Tables games, categories, admins, orders, order_events; RPCs create_order, order_access, is_admin; order triggers; RLS",
+        "tech": "PostgreSQL 17, PL/pgSQL, RLS"
+      },
+      {
+        "name": "Supabase Auth",
+        "role": "Email/password login for admins (signup disabled)",
+        "tech": "Supabase Auth"
+      },
+      {
+        "name": "Supabase Storage",
+        "role": "Public product-images bucket for covers, carousel and cutouts",
+        "tech": "Supabase Storage"
+      },
+      {
+        "name": "Supabase Realtime",
+        "role": "Pushes order changes to the admin panel",
+        "tech": "postgres_changes channel"
+      },
+      {
+        "name": "Image pipeline",
+        "role": "Offline cutouts, variants, normalization, banners, AI upscaling",
+        "tech": "Python, Pillow, NumPy, onnxruntime (Real-ESRGAN)"
+      },
+      {
+        "name": "Marketing assets",
+        "role": "Social banners and 3D logo renders",
+        "tech": "HTML + Playwright, Blender Python (bpy)"
+      }
+    ],
+    "services": [
+      "Supabase (Postgres, Auth, Storage, Realtime)",
+      "Vercel (mixed-games-hn, mixed-games-admin)",
+      "YouTube embeds (youtube-nocookie)",
+      "WhatsApp wa.me links",
+      "Google Fonts"
+    ],
+    "dataFlow": "Astro reads games and categories from Supabase with the public anon key at build time and ships static pages to Vercel. Vue islands hydrate for filtering, cart and wishlist (localStorage) and can refetch the catalog from the browser. At checkout the client calls the create_order RPC, which recomputes prices, shipping and total from the database, checks stock and rate limits, and returns an order number plus a private access token. The customer's /pedido page polls order_access(token) every 15 s, and /factura loads the same RPC once to render a printable invoice. In the separate admin SPA, an admin logs in with Supabase Auth; RLS through is_admin() lets that admin edit games, categories and Storage images and receive orders over Realtime. Status updates run through a trigger that validates the transition, deducts or restocks inventory, issues the invoice number and logs order_events. The store reads the same tables, so admin changes show up in the catalog."
+  },
+  "stack": [
+    "Astro 7",
+    "Vue 3",
+    "Vite 6",
+    "JavaScript (ES modules)",
+    "Supabase (Postgres 17, Auth, Storage, Realtime)",
+    "PL/pgSQL + Row Level Security",
+    "Vitest",
+    "canvas-confetti",
+    "Vercel",
+    "Python (Pillow, NumPy, onnxruntime / Real-ESRGAN)",
+    "Playwright (banner rendering)",
+    "Blender Python (bpy)"
+  ],
+  "facts": [
+    {
+      "label": "Commits (tienda)",
+      "value": "60, from 2026-06-30 to 2026-12-04",
+      "evidence": "git log in /home/djmike/projects/mixedgames/tienda"
+    },
+    {
+      "label": "Commits (admin)",
+      "value": "13, from 2026-09-21 to 2026-12-04",
+      "evidence": "git log in /home/djmike/projects/mixedgames/admin"
+    },
+    {
+      "label": "Merged PRs",
+      "value": "3 (liquid-glass UI refactor, desktop dropdown fix)",
+      "evidence": "tienda git log: 'Merge pull request #1/#2/#3'"
+    },
+    {
+      "label": "Automated tests",
+      "value": "29 Vitest tests (18 orders + 11 recent-orders), 32 SQL asserts in a rollback test, 4-assert phone self-check",
+      "evidence": "tienda/src/lib/orders.test.js, tienda/src/lib/recent-orders.test.js, admin/supabase/tests/orders.test.sql, admin/src/lib/phone.test.mjs"
+    },
+    {
+      "label": "Database tables",
+      "value": "5 (games, categories, admins, orders, order_events) + 3 RPCs + 2 order triggers",
+      "evidence": "tienda/supabase/schema.sql, admin/supabase/2026-11-16-*.sql, INVENTARIO-PROYECTOS.md §1.1"
+    },
+    {
+      "label": "SQL files",
+      "value": "9 + 1 test (886 lines of SQL)",
+      "evidence": "admin/supabase/*.sql, tienda/supabase/*.sql, admin/supabase/tests/orders.test.sql"
+    },
+    {
+      "label": "Storefront routes",
+      "value": "7 (/, /checkout, /pedido, /factura, /mis-pedidos, 404, /sitemap.xml)",
+      "evidence": "tienda/src/pages"
+    },
+    {
+      "label": "Admin screens",
+      "value": "4 (login, products, categories, orders)",
+      "evidence": "admin/src/views, admin/src/components/LoginView.vue"
+    },
+    {
+      "label": "Vue components",
+      "value": "17 in the store, 8 in the admin (views + components, excluding App.vue)",
+      "evidence": "find tienda/src/components admin/src -name '*.vue'"
+    },
+    {
+      "label": "LOC storefront",
+      "value": "~12.1k (Vue 7,770; Astro 1,952; JS 1,897; CSS 467)",
+      "evidence": "wc -l over tienda/src"
+    },
+    {
+      "label": "LOC admin",
+      "value": "~4.2k (Vue 2,666; JS 488; CSS 1,026)",
+      "evidence": "wc -l over admin/src"
+    },
+    {
+      "label": "LOC Python image pipeline",
+      "value": "764",
+      "evidence": "wc -l tienda/scripts/*.py"
+    },
+    {
+      "label": "Catalog size",
+      "value": "14 games in production",
+      "evidence": "marketing/CONTEXTO.md, INVENTARIO-PROYECTOS.md §1.1"
+    },
+    {
+      "label": "CI",
+      "value": "None (no .github workflows)",
+      "evidence": "ls tienda/.github admin/.github: not found"
+    }
+  ],
+  "links": {
+    "live": "https://mixed-games-hn.vercel.app",
+    "liveNeedsAuth": false,
+    "repo": "https://github.com/DjMike32/MixedGames",
+    "repoVisibility": "private"
+  },
+  "visual": {
+    "brandColors": [
+      "#0f172a",
+      "#0b1220",
+      "#2563eb",
+      "#1d4ed8",
+      "#fbbf24",
+      "#f1f5f9",
+      "#f8fafc",
+      "#1e293b"
+    ],
+    "fonts": [
+      "Space Grotesk (headings, 500-700)",
+      "Inter (body)",
+      "JetBrains Mono (numbers/labels)"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/mixedgames/tienda/public/logo-mixedgames.png",
+      "/home/djmike/projects/mixedgames/tienda/public/favicon.png",
+      "/home/djmike/projects/mixedgames/tienda/public/apple-touch-icon.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/logo-mixedgames.png"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/mixedgames/tienda/public/og-mixed-games.png",
+      "/home/djmike/projects/mixedgames/tienda/public/hero-illustration.svg",
+      "/home/djmike/projects/mixedgames/tienda/public/banners/cabo-promo-L500.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/top-fiesta.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/top5/portada.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/top5/cierre.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/cromos/virus-oscuro.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/cromos/cabo-oscuro.png",
+      "/home/djmike/projects/mixedgames/marketing/banners/cromos/exploding-kittens-oscuro.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/anim_001.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/anim_002.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/anim_003.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/anim_004.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/anim_005.png",
+      "/home/djmike/projects/mixedgames/marketing/3d/render/test_CYCLES.png",
+      "/home/djmike/projects/mixedgames/tienda/docs/arquitectura.html"
+    ],
+    "uiNotes": "Dark navy 'felt table' palette with a blue 'die' accent (#2563eb) for CTAs, prices and active filters and a gold 'token' accent (#fbbf24) for featured items and hover (tienda/src/styles/global.css). Light/dark theme through semantic tokens. Minimal liquid-glass UI with reveal on scroll (Oct 2026 refactor), a product-led hero built from catalog games, transparent product cutouts with a reflection (GameCard.vue, scripts/build-variants.py), and confetti after purchase. Media sizes: OG image 1200x630, banners 1080x1350, 3D logo animation frames 1080x1080; tienda/docs/arquitectura.html is an architecture diagram page."
+  },
+  "previewPlan": {
+    "strategy": "record-live-site",
+    "url": "https://mixed-games-hn.vercel.app",
+    "steps": [
+      "Open https://mixed-games-hn.vercel.app at 1440x900 (and a second pass at 390x844 for mobile), dark theme.",
+      "Hold 1.5 s on the product-led hero, then scroll smoothly to the quiz section and answer the 3 questions to show the recommendation.",
+      "Scroll to the catalog, click a category chip (the URL updates), type in the search box and let the cards re-flow.",
+      "Open a product detail modal (e.g. Virus! or Catán, which have video), swipe the image carousel and briefly show the video button without playing the video.",
+      "Add the item to the cart, open the cart panel and toggle the wishlist heart. Stop before submitting checkout: never create a real order.",
+      "Optional: toggle the light/dark theme. For the admin, use the local demo mode (no .env, mock data) instead of production; capture the crop editor and the order status board only with mock data.",
+      "Export as a 10-15 s muted WebM/MP4 loop; supplement with the 3D logo frames in marketing/3d/render/anim_00*.png as an intro sting."
+    ],
+    "notes": "The storefront is public and shows no personal data. The admin and real order or invoice pages show customer data and need auth or a private token, so never record them against production. Instead, record the admin demo mode with mock data (admin/src/lib/api.js) or use abstract animation."
+  },
+  "sensitive": [
+    "Customer orders: names, phones, emails, addresses, cities (orders table), and any /pedido or /factura URL with a real access token",
+    "Admin panel in production and the admin account email",
+    "Supabase project ref, anon key and any .env values (PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY). Never show them, even though the anon key is public by design",
+    "The business WhatsApp number listed in marketing/PRODUCT.md: do not reproduce it in the portfolio",
+    "The two unused leftover buckets mentioned in INVENTARIO-PROYECTOS.md",
+    "Anything under /home/djmike/projects/_backups (full Supabase backup including auth users)",
+    "Do not claim online payments, reviews/ratings or shipping coverage: payment is manual (cash on delivery or transfer) and ratings are empty (tienda/README.md, marketing/PRODUCT.md, marketing/CONTEXTO.md)"
+  ],
+  "connections": [
+    "The store's Supabase project used to be shared with a dental clinic admin, meal-plater, nutriplan and leftover Aura Española tables. It was cleaned and made exclusive to Mixed Games on 2026-12-04 (INVENTARIO-PROYECTOS.md, meal-plater/docs/migracion/inventario-supabase.md).",
+    "aura-espanola: sibling store with the same pattern (Astro/Vue store + admin + Supabase + WhatsApp). Its orders schema was the origin of an old leftover 'orders' table (2026-11-16-orders.sql comment). mixedgames/CLAUDE.md says no code is shared.",
+    "videos (~/projects/videos): mixedgames/CLAUDE.md names it as the place where the 'how to play' tutorials for games.video_id are produced and published. As of marketing/CONTEXTO.md (2026-11-24), the Remotion/3D tutorials had not been uploaded to YouTube yet.",
+    "The tienda and admin share one Supabase project and the same PUBLIC_SUPABASE_* variables (admin/vite.config.js, admin/.env.example).",
+    "marketing banners load product cutouts from the Supabase Storage bucket product-images (marketing/banners/*.html).",
+    "Older public prototype repo DjMike32/BoardGameStore (created 2025-08-28, last push 2025-09-17) is a separate, earlier version, not this codebase."
+  ],
+  "portfolioScore": 8,
+  "scoreReason": "This is a real, deployed commerce system with a serious backend. Order pricing, the state machine, stock, invoicing, rate limiting and access control all live in Postgres (SECURITY DEFINER RPCs, triggers, allow-list RLS), and a 32-assert rollback SQL test covers them, along with 29 Vitest tests. It adds realtime admin ops, a mobile-first admin (canvas crop editor, camera upload, touch drag-reorder), solid storefront craft (SEO, a11y, reduced motion, URL-synced filters, demo mode), an offline Python/ONNX image pipeline and a documented split of a shared Supabase project. It falls short of a 9 because it has no CI/CD workflows, uses no TypeScript, takes payment manually, keeps both repos private and is small in scale.",
+  "timeline": {
+    "commits": 73,
+    "firstCommit": "2026-06-30",
+    "lastCommit": "2026-12-04"
+  },
+  "corrections": [
+    "problemEs/problemEn: 'sells mostly through WhatsApp and Instagram' changed to 'takes orders over WhatsApp; audience discovers games on Instagram and TikTok' (marketing/PRODUCT.md).",
+    "Crop editor: dropped unverified 'sub-1 MB JPEG export'; code exports a 1200 px wide JPEG at quality 0.88 with no size cap (ImageCropModal.vue).",
+    "uiNotes: dropped the unverified logo description ('navy MG monogram on a card with gold sparks'); logo-prompts.md only documents an MG monogram brief.",
+    "Shared Supabase split: replaced 'five apps (... otra tienda)' with 'a dental clinic, meal-plater, nutriplan and another store's leftover tables', matching both inventory docs.",
+    "Allow-list RLS: clarified that 2026-11-24-security-hardening.sql applies is_admin() to the project's other policies (not games/categories), and that the earlier risk was other apps' users on the shared DB (2026-11-16-admins.sql header).",
+    "Rate-limit evidence: commit is in the admin repo and its full message is 'seguridad: límite anti-spam de pedidos y políticas solo-admin'.",
+    "dataFlow: only /pedido polls every 15 s; /factura loads order_access once (InvoiceView.vue has no interval).",
+    "connections: removed the Supabase project ref; videos connection corrected, since per CONTEXTO.md the tutorials had no YouTube IDs yet.",
+    "connections: removed unverified '(Astro)' from the BoardGameStore prototype; visibility and dates confirmed via gh repo view.",
+    "Facts: Vue component count clarified as excluding admin App.vue (9 .vue files in admin/src); SQL evidence now lists the test file.",
+    "visual.mediaPaths: removed annotations and globs so each entry is an existing literal path; sizes moved to uiNotes; card glob expanded to 3 real files and anim frames listed individually.",
+    "sensitive: removed the admin production URL and the meal-plater bucket detail; added the business WhatsApp number from PRODUCT.md as not to be reproduced.",
+    "previewPlan: removed 'generative footage' option for the admin, keeping only local demo mode with mock data."
+  ]
+}

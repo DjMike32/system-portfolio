@@ -1,0 +1,223 @@
+/* «El motor»: guía de lectura y la baraja de cartas abiertas. */
+
+/* --lift se interpola (hover en CSS, secuencia en GSAP) */
+@property --lift {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.engine {
+  position: relative;
+  padding: clamp(4.5rem, 9vw, 8rem) clamp(0.75rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+}
+
+.engine__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1000px) {
+  .engine__head {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+  }
+}
+
+.engine__lede h2 {
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--color-stock);
+}
+
+.engine__lede p {
+  max-width: 58ch;
+  margin: 1.1rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: #e6ddcf;
+}
+
+/* Carta de ayuda del jugador: cartulina con su canto, impresa con la leyenda */
+.aid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 1px 0 #cfc8bb,
+    0 2px 0 var(--color-chip-dark),
+    var(--shadow-rest);
+}
+
+.aid__group dt {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1.5px solid rgb(27 23 20 / 0.18);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.aid__group dd {
+  margin: 0;
+}
+
+.aid__group ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.aid__group li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.aid__group li strong {
+  font-weight: 700;
+}
+
+.pip--sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+/* ── Baraja ──────────────────────────────────────────── */
+
+.deck {
+  max-width: 1240px;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+}
+
+.deck__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck[data-mode='stacked'] .deck__list {
+  display: grid;
+  gap: clamp(3rem, 7vw, 5.5rem);
+}
+
+/* apiladas: tomar una carta (hover o foco) la acerca a la lámpara */
+.deck[data-mode='stacked'] .leaf {
+  transition:
+    --lift var(--duration-lift, 180ms) var(--ease-lift),
+    transform var(--duration-lift, 180ms) var(--ease-lift);
+}
+
+.deck[data-mode='stacked'] .spread:hover .leaf,
+.deck[data-mode='stacked'] .spread:focus-within .leaf {
+  --lift: 1;
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck[data-mode='stacked'] .spread:hover .leaf,
+  .deck[data-mode='stacked'] .spread:focus-within .leaf {
+    transform: none;
+  }
+}
+
+/* fijada: una carta a la vez, ocupando la pantalla bajo el cromo */
+.deck[data-mode='pinned'] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  height: 100dvh;
+  max-width: none;
+  padding: 5rem clamp(0.75rem, 3vw, 2.5rem) 1.5rem;
+  box-sizing: border-box;
+}
+
+.deck__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.deck__nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck__pick {
+  min-width: 44px;
+  padding-inline: 0.7rem;
+  gap: 0;
+}
+
+.deck__pick[aria-current='true'] {
+  --tile-depth: 1px;
+  transform: translateY(2px);
+}
+
+.deck__count {
+  margin: 0;
+  min-width: 4.5ch;
+  font-size: 0.9375rem;
+  color: #e6ddcf;
+}
+
+.deck[data-mode='pinned'] .deck__list {
+  display: grid;
+  min-height: 0;
+}
+
+.deck[data-mode='pinned'] .deck__list > li {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+.deck[data-mode='pinned'] .deck__list > li[data-active='true'] {
+  z-index: 1;
+}
+
+.deck[data-mode='pinned'] .deck__list > li[data-active='false'] {
+  pointer-events: none;
+}
+
+.deck[data-mode='pinned'] .spread {
+  width: 100%;
+}
+
+/* el arte cede alto para que la cara entera quepa en pantalla */
+.deck[data-mode='pinned'] .art {
+  max-height: calc(100dvh - 27.5rem);
+  min-height: 9rem;
+}
+
+/* el reverso lee por dentro y, al terminar, deja seguir a la página */
+.deck[data-mode='pinned'] .spread .leaf__front {
+  max-height: calc(100dvh - 10.5rem);
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  scrollbar-color: var(--color-chip) transparent;
+  scrollbar-width: thin;
+}
+
+.deck[data-mode='pinned'] .leaf__reverse {
+  display: grid;
+}

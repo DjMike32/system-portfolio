@@ -1,0 +1,249 @@
+{
+  "id": "life-os",
+  "name": "Life OS",
+  "paths": [
+    "/home/djmike/projects/life-os"
+  ],
+  "kind": "personal-os",
+  "status": "active",
+  "oneLinerEs": "Sistema operativo personal: indexa Gmail, Calendar, Drive y ofertas de empleo en Postgres (Supabase), clasifica y etiqueta correo con reglas guardadas como datos, y lo muestra en una PWA móvil con captura desde \"Compartir\" de Android y un resumen semanal con Gemini.",
+  "oneLinerEn": "A personal operating system: it indexes Gmail, Calendar, Drive and job offers into Postgres (Supabase), classifies and labels email with rules stored as data, and puts it all in a mobile PWA with Android share-target capture and a Gemini-generated weekly summary.",
+  "problemEs": "La información personal de una sola persona está repartida entre correo, calendario, Drive, una bolsa de empleo propia y notas sueltas en el teléfono. Life OS la junta en un índice único (solo metadatos y punteros al original). Ordena el correo automáticamente con etiquetas en Gmail. Permite capturar cualquier cosa desde el celular y responde «¿qué tengo esta semana?». Todo sin un servidor encendido 24/7 y con acceso limitado al dueño.",
+  "problemEn": "One person's information is spread across email, calendar, Drive, a self-built job board and loose notes on the phone. Life OS pulls it into one index that stores only metadata and pointers to the originals. It sorts email into Gmail labels automatically, lets you capture anything from the phone, and answers \"what do I have this week?\". It needs no always-on server and only the owner can access it.",
+  "builtEs": [
+    "Esquema Postgres aislado `lifeos` con modelo genérico entities (JSONB) + relations + entity_types: un tipo nuevo es una fila, no código (db/0001_core.sql)",
+    "Sincronización incremental e idempotente de Gmail (solo metadatos; no copia cuerpos), Google Calendar (30 días atrás a 180 adelante) y Drive (metadatos) con upsert por índice único (provider, id) (scripts/sync_gmail.py, scripts/sync_google.py)",
+    "Clasificador de correo por reglas guardadas como datos (categories + category_rules con prioridad y regex); los casos bancarios ambiguos se resuelven leyendo el cuerpo solo en memoria (scripts/classify.py, scripts/classify_bodies.py, db/0005_categories.sql)",
+    "Escritura de etiquetas LifeOS/* en Gmail, con muestra por categoría para revisar, archivado opcional por categoría y reparación de etiquetas cuando cambian las reglas (scripts/apply_labels.py, scripts/repair_labels.py)",
+    "Importación de ofertas con puntaje >= 70 desde la base SQLite de job-hunter (en solo lectura), enlazadas al espacio Empleo; el sync no pisa el estado que eligió el usuario (solo pasa a descartada una oferta aún nueva que se descartó en job-hunter) (scripts/sync_jobs.py)",
+    "PWA Vue 3 instalable con tres vistas: Hoy (eventos de 7 días agrupados por día, correos sin ruido, documentos recientes), Empleo (embudo Nuevas/Guardadas/Postulé/Entrevista/Descartadas) y Bandeja (capturas), más búsqueda global (web/src/App.vue)",
+    "Share target de Android: lo compartido se guarda en Cache Storage desde el service worker y se sube a Supabase Storage al abrir la app con sesión (web/vite.config.js, web/public/share-sw.js)",
+    "Edge Function `weekly-summary` (Deno) que arma un contexto con eventos, correos importantes, ofertas en proceso y capturas pendientes, y pide a Gemini un resumen en español (supabase/functions/weekly-summary/index.ts)",
+    "Traslado de archivos capturados de Storage a una carpeta de OneDrive con escritura atómica (.part y renombrado) y recuperación si el proceso se corta entre borrar y marcar (scripts/move_captures.py)",
+    "Orquestación con un timer systemd cada 15 min, candado flock y aviso por ntfy si algo falla (scripts/sync_all.sh, ~/.config/systemd/user/lifeos-sync.timer)",
+    "Fase previa de investigación y arquitectura: 5 informes y un documento de entregables (ETAPA-1.md, research/)"
+  ],
+  "builtEn": [
+    "Isolated Postgres schema `lifeos` with a generic entities (JSONB) + relations + entity_types model: a new type is a row, not code (db/0001_core.sql)",
+    "Incremental, idempotent sync of Gmail (metadata only; message bodies are never copied), Google Calendar (from 30 days back to 180 ahead) and Drive metadata, upserting on a unique (provider, id) index (scripts/sync_gmail.py, scripts/sync_google.py)",
+    "Email classifier driven by rules stored as data (categories + category_rules with priority and regex); ambiguous bank emails are resolved by reading the body in memory only (scripts/classify.py, scripts/classify_bodies.py, db/0005_categories.sql)",
+    "Writes LifeOS/* labels back to Gmail, with a per-category sample for review, optional per-category archiving, and label repair when rules change (scripts/apply_labels.py, scripts/repair_labels.py)",
+    "Imports offers scoring 70 or more from the job-hunter SQLite DB (opened read-only) and links them to an 'Empleo' space; the sync never overwrites the stage the user picked (it only marks a still-new offer as discarded when it was discarded in job-hunter) (scripts/sync_jobs.py)",
+    "Installable Vue 3 PWA with three views: Today (7-day events grouped by day, noise-filtered email, recent docs), Jobs (New/Saved/Applied/Interview/Discarded pipeline) and Inbox (captures), plus global search (web/src/App.vue)",
+    "Android share target: the service worker stores shared items in Cache Storage and the app uploads them to Supabase Storage once a session exists (web/vite.config.js, web/public/share-sw.js)",
+    "`weekly-summary` Deno Edge Function that gathers events, important email, in-progress offers and pending captures, then asks Gemini for a Spanish summary (supabase/functions/weekly-summary/index.ts)",
+    "Moves captured files from Storage to a OneDrive folder with an atomic write (.part then rename) and recovery if a run dies between deleting and marking (scripts/move_captures.py)",
+    "Orchestrated by a systemd user timer every 15 min, with a flock guard and an ntfy alert on failure (scripts/sync_all.sh, ~/.config/systemd/user/lifeos-sync.timer)",
+    "Up-front research and architecture phase: 5 reports and a deliverables document (ETAPA-1.md, research/)"
+  ],
+  "hardPartsEs": [
+    "Seguridad por capas en Postgres: el esquema revoca todo a anon/authenticated, la lectura pasa por la función security definer `lifeos.is_owner()` (correo verificado del JWT contra la tabla owner) y las escrituras desde la PWA usan GRANT por columna (`update (status)`, `insert (type,title,data,status)`) más políticas RLS que solo permiten cambiar el estado de job_offer dentro de una lista cerrada e insertar capturas en 'inbox' sin source (db/0001_core.sql, db/0004_owner_access.sql, db/0006_job_tracking.sql, db/0007_capture.sql)",
+    "Auditoría con trigger: cada cambio de etapa de una oferta se escribe en audit_log mediante una función security definer que distingue usuario de automatización con auth.uid(); así se conocen las fechas de postulación y entrevista sin columnas nuevas (db/0006_job_tracking.sql)",
+    "Sincronización idempotente y barata: índice único parcial sobre (source->>'provider', source->>'id'), consulta previa de los IDs ya conocidos para no volver a pedirlos a Gmail, errores contados por mensaje sin tumbar el ciclo, y job_runs/audit_log por ejecución (scripts/sync_gmail.py)",
+    "Captura offline con el share target: el POST /share lo intercepta el service worker y lo guarda en Cache Storage. Varias capturas se acumulan sin pisarse. Solo se borran después de subirlas, y un candado en memoria evita importar dos veces (web/public/share-sw.js, web/src/App.vue importShares)",
+    "Movimiento a OneDrive seguro ante cortes: descarga, escribe a .part y renombra de forma atómica, borra de Storage y marca. Si se corta entre borrar y marcar, la siguiente pasada ve el 404 y encuentra el archivo ya movido (scripts/move_captures.py)",
+    "LLM sin exponer claves: la Edge Function usa el JWT del usuario (RLS decide qué ve), comprueba is_owner y mantiene GEMINI_API_KEY en los secretos de la función; el prompt prohíbe inventar datos (supabase/functions/weekly-summary/index.ts)",
+    "Endurecimiento XSS: los enlaces que vienen de datos sincronizados solo se aceptan si son http(s), nunca javascript: (commit d454231, web/src/App.vue safeUrl)",
+    "Clasificación configurable sin despliegue: las reglas tienen prioridad (gana la primera que coincide) y una bandera needs_body para los casos ambiguos; reclasificar con --all respeta las clasificaciones manuales o por cuerpo (scripts/classify.py)"
+  ],
+  "hardPartsEn": [
+    "Layered Postgres security: the schema revokes everything from anon/authenticated. Reads go through a security definer `lifeos.is_owner()` function that checks the JWT's verified email against an owner table. PWA writes use column-level GRANTs (`update (status)`, `insert (type,title,data,status)`) plus RLS policies that only allow moving job_offer status within a fixed set and inserting 'inbox' captures with no source (db/0001_core.sql, db/0004_owner_access.sql, db/0006_job_tracking.sql, db/0007_capture.sql)",
+    "Trigger-based audit: every job stage change is written to audit_log by a security definer function that uses auth.uid() to tell user from automation, so apply and interview dates come for free with no extra columns (db/0006_job_tracking.sql)",
+    "Idempotent, cheap sync: a partial unique index on (source->>'provider', source->>'id'), a check for already-known IDs so Gmail is not asked for them again, per-message error counting that never aborts the cycle, and job_runs/audit_log rows per run (scripts/sync_gmail.py)",
+    "Offline share-target capture: the service worker intercepts POST /share and stores it in Cache Storage. Several shares queue up without overwriting each other. Items are deleted only after a successful upload, and an in-memory lock prevents double imports (web/public/share-sw.js, web/src/App.vue importShares)",
+    "Interruption-safe OneDrive move: download, write to .part, rename atomically, delete from Storage, then mark the row. If the run dies between delete and mark, the next pass sees the 404, finds the file already moved and only marks it (scripts/move_captures.py)",
+    "LLM without leaked keys: the Edge Function runs with the caller's JWT (RLS decides what it sees), checks is_owner, and keeps GEMINI_API_KEY in function secrets; the prompt forbids inventing facts (supabase/functions/weekly-summary/index.ts)",
+    "XSS hardening: links that come from synced data are rendered only when they are http(s), never javascript: (commit d454231, web/src/App.vue safeUrl)",
+    "Classification you can change without a deploy: rules carry a priority (first match wins) and a needs_body flag for ambiguous cases; re-running with --all leaves manual and body-based classifications alone (scripts/classify.py)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "PWA (web/)",
+        "role": "Mobile-first dashboard: Today, Jobs pipeline, Inbox capture, global search, weekly summary button; Android share target via service worker",
+        "tech": "Vue 3, Vite 8, vite-plugin-pwa (Workbox), supabase-js"
+      },
+      {
+        "name": "Postgres schema lifeos",
+        "role": "Single index: entities/relations/entity_types, categories/category_rules/classifications, job_runs, audit_log, owner; RLS plus column grants",
+        "tech": "Supabase Postgres, RLS, plpgsql triggers"
+      },
+      {
+        "name": "Storage bucket lifeos-inbox",
+        "role": "Private 25 MB-limit staging area for files captured from the phone",
+        "tech": "Supabase Storage with owner-only policies"
+      },
+      {
+        "name": "weekly-summary Edge Function",
+        "role": "Builds a context from the user's data under their JWT and asks Gemini for a weekly summary",
+        "tech": "Deno, supabase-js, Gemini OpenAI-compatible endpoint"
+      },
+      {
+        "name": "Sync and classification scripts (scripts/)",
+        "role": "Gmail/Calendar/Drive ingest, rule plus body classification, Gmail labeling and repair, job-hunter import, Storage-to-OneDrive move",
+        "tech": "Python 3.14, psycopg, google-api-python-client, requests"
+      },
+      {
+        "name": "Scheduler",
+        "role": "Runs the whole pipeline every 15 minutes with a lock and alerts on failure",
+        "tech": "systemd user timer, bash, flock, ntfy"
+      }
+    ],
+    "services": [
+      "Supabase (Postgres, Auth, Storage, Edge Functions)",
+      "Vercel (PWA hosting, CLI deploy)",
+      "Gmail API",
+      "Google Calendar API",
+      "Google Drive API",
+      "Gemini API",
+      "ntfy",
+      "OneDrive (via Windows sync folder)"
+    ],
+    "dataFlow": "Every 15 minutes a systemd timer runs sync_all.sh on the local machine. Python scripts reuse jobmail's encrypted Google OAuth credential to pull Gmail metadata, Calendar events and Drive file metadata into lifeos.entities as idempotent upserts keyed by provider and external id. They also import high-scoring offers from job-hunter's SQLite database. Rules stored in Postgres classify the emails, and the scripts write the result back to Gmail as LifeOS/* labels. The sync, labeling, import and move steps write audit_log rows (the Gmail sync also tracks each run in job_runs), and a failure sends an ntfy alert. The Vue PWA on Vercel signs in with Supabase Auth and reads the data straight from the lifeos schema, where RLS lets only the owner see it. The PWA can change only a job offer's stage or add and archive inbox captures. Files shared from Android wait in the service worker's Cache Storage, go up to the private lifeos-inbox bucket, and are later moved to OneDrive by move_captures.py. The weekly-summary Edge Function reads the same data under the caller's JWT and returns a Gemini-written summary."
+  },
+  "stack": [
+    "Vue 3.5",
+    "Vite 8",
+    "vite-plugin-pwa 2 (Workbox)",
+    "@supabase/supabase-js 2",
+    "Supabase Postgres + RLS",
+    "Supabase Auth",
+    "Supabase Storage",
+    "Supabase Edge Functions (Deno, TypeScript)",
+    "Python 3.14",
+    "psycopg",
+    "google-api-python-client",
+    "requests",
+    "SQLite (read-only source)",
+    "Gemini API (OpenAI-compatible endpoint)",
+    "systemd timers",
+    "Bash + flock",
+    "ntfy",
+    "Vercel"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "2 (both on 2026-12-04; earlier work was not under git)",
+      "evidence": "git log in /home/djmike/projects/life-os: 86d714a and d454231"
+    },
+    {
+      "label": "Development window",
+      "value": "Research and migrations dated 2026-11-16/17; first commit 2026-12-04",
+      "evidence": "ETAPA-1.md header 'Fecha: 2026-11-16'; file mtimes of db/*.sql and scripts/*.py; git log"
+    },
+    {
+      "label": "SQL migrations",
+      "value": "7 files, 215 lines",
+      "evidence": "db/0001_core.sql ... db/0007_capture.sql (wc -l)"
+    },
+    {
+      "label": "Tables in schema lifeos",
+      "value": "9 (entities, entity_types, relations, categories, category_rules, classifications, job_runs, audit_log, owner) plus 1 private storage bucket",
+      "evidence": "db/0001_core.sql, db/0004_owner_access.sql, db/0005_categories.sql, db/0007_capture.sql; /home/djmike/projects/INVENTARIO-PROYECTOS.md section 1.3"
+    },
+    {
+      "label": "RLS policies",
+      "value": "10 owner-scoped policies (8 on lifeos tables, 2 on storage.objects)",
+      "evidence": "create policy statements: db/0004 (3), 0005 (2), 0006 (1), 0007 (2 lifeos + 2 storage)"
+    },
+    {
+      "label": "Edge functions",
+      "value": "1 (weekly-summary, 64 lines)",
+      "evidence": "supabase/functions/weekly-summary/index.ts"
+    },
+    {
+      "label": "PWA views",
+      "value": "3 tabs (Hoy, Empleo, Bandeja) + login + search results; /share POST handled by service worker",
+      "evidence": "web/src/App.vue VIEWS constant; web/vite.config.js share_target"
+    },
+    {
+      "label": "Email categories / seed rules",
+      "value": "11 categories, 16 seed rules",
+      "evidence": "db/0005_categories.sql"
+    },
+    {
+      "label": "Pipeline steps per sync cycle",
+      "value": "7 scripts, every 15 minutes",
+      "evidence": "scripts/sync_all.sh; ~/.config/systemd/user/lifeos-sync.timer (OnUnitActiveSec=15min)"
+    },
+    {
+      "label": "LOC by language",
+      "value": "Python 578, Vue 302, SQL 215, TypeScript 64, JavaScript 29, Bash 13 (~1.2k total code); ~1.4k lines of research docs",
+      "evidence": "wc -l over scripts/*.py, web/src/App.vue, db/*.sql, supabase/functions, web/src/main.js + web/public/share-sw.js, scripts/sync_all.sh, research/*.md"
+    },
+    {
+      "label": "Tests / CI",
+      "value": "None",
+      "evidence": "no test files or CI config in the repo tree"
+    }
+  ],
+  "links": {
+    "repoVisibility": "none",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": [
+      "#0f1115",
+      "#181b22",
+      "#262a33",
+      "#e8eaf0",
+      "#8b93a3",
+      "#7aa2ff",
+      "#0b1020",
+      "#ff9b9b"
+    ],
+    "fonts": [
+      "system-ui"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/life-os/web/public/icon.svg"
+    ],
+    "mediaPaths": [],
+    "uiNotes": "Dark-only, mobile-first single column (max-width 640px). Rounded 14px cards on #181b22 with #262a33 borders, a periwinkle accent #7aa2ff for times, scores, active chips and primary buttons, and muted grey #8b93a3 for secondary text. 48px-high inputs and primary buttons, tabular numbers, safe-area insets. The icon is a dark rounded square with an accent ring and dot (web/public/icon.svg). There are no screenshots or videos in the project."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "Rebuild the PWA shell as a static mock in the portfolio: phone frame, dark #0f1115 background, #181b22 cards, #7aa2ff accent, system-ui font. Copy the layout from web/src/App.vue but use only invented sample data.",
+      "Scene 1 (Today): animate the 'What do I have this week?' button press, then type out a short fake summary, then stagger in the day-grouped event cards (e.g. 'Lunes 8 dic - 09:00 Standup').",
+      "Scene 2 (Jobs): chips with counters (Nuevas 12 / Guardadas 4 / Postulé 3 / Entrevista 1). Animate one fake offer card ('Senior Full Stack Engineer - Acme - 92') moving from Guardadas to Entrevista as the counters tick.",
+      "Scene 3 (Capture): an Android share sheet slides up, 'Life OS' is tapped, and a new capture card drops into the Inbox with a badge increment.",
+      "Background or side panel: an abstract pipeline diagram (Gmail, Calendar, Drive, job-hunter, then Postgres lifeos, then PWA / Gemini) with particles flowing along the edges every '15 min' tick and a lock/RLS shield icon on the database node.",
+      "Loop at 12-15 s. Export it as WebM/MP4 or run it live with CSS/Canvas. Never record the real deployment."
+    ],
+    "notes": "The app requires login and holds real personal email, calendar, Drive and bank-notification metadata, so a live recording is off-limits. No usable media exists in the repo."
+  },
+  "sensitive": [
+    "Any real data from the lifeos schema: email subjects and senders, calendar events, Drive file names, captures, job offers",
+    "Seed rules in db/0005_categories.sql name the owner's specific banks, shops and services (they reveal personal finance and shopping habits); do not show them verbatim",
+    "Supabase project ref and the project/owner account emails in supabase/.temp/linked-project.json and INVENTARIO-PROYECTOS.md",
+    "The Vercel deployment URL (private app; also public sign-up is still open per INVENTARIO-PROYECTOS.md)",
+    "Local paths containing the Windows username (OneDrive path in scripts/move_captures.py) and the ntfy topic in ~/.config/agent-os/env",
+    "Contents of .env, .env.local, web/.env.local and jobmail/backend/secrets (service_role key, DB password, Google OAuth, GEMINI_API_KEY)",
+    "logs/ directory (sync logs may include message metadata)",
+    "The weekly-summary system prompt names the owner; fine to describe, but don't show sample output built from real data"
+  ],
+  "connections": [
+    "jobmail: life-os imports jobmail's Python package and reuses its encrypted Google OAuth credential from jobmail/backend/secrets (scripts/sync_gmail.py JOBMAIL path, build_service)",
+    "job-hunter: reads job-hunter/data/jobs.db read-only to import scored offers (scripts/sync_jobs.py JOBS_DB); job-hunter also uses Gemini via the OpenAI-compatible endpoint (INVENTARIO-PROYECTOS.md)",
+    "agent-os: sync failure alerts reuse the ntfy URL and topic from ~/.config/agent-os/env (scripts/sync_all.sh)",
+    "life-os has its own dedicated Supabase project; it no longer shares a project with the stores (INVENTARIO-PROYECTOS.md section 1.3)"
+  ],
+  "portfolioScore": 7,
+  "scoreReason": "It is small (~1.2k lines), but the engineering is unusually mature for a personal project and very relevant to full-stack/DevOps roles: database-level security (column grants, RLS policies, security definer functions, audit triggers), idempotent multi-source ETL with run tracking, classification rules stored as data, an offline-tolerant PWA share target, crash-safe file moves, an LLM edge function that never exposes keys, and systemd-scheduled automation with alerting. It was also preceded by a documented research and architecture phase. It loses points for having no tests, no CI, only 2 commits, no public repo, a private-only live app, and a hard dependency on sibling projects.",
+  "timeline": {
+    "commits": 2,
+    "firstCommit": "2026-12-04",
+    "lastCommit": "2026-12-04"
+  },
+  "corrections": [
+    "RLS policies: 11 (9 lifeos + 2 storage) -> 10 (8 lifeos + 2 storage), recounted from create policy statements in db/0004-0007",
+    "Seed rules: 17 -> 16, recounted from the category_rules insert in db/0005_categories.sql",
+    "OneDrive move (builtEs/builtEn): 'safe against cuts at any step' was overstated; now says atomic .part write plus recovery between delete and mark, which is what scripts/move_captures.py handles (a cut after the rename but before the Storage delete can leave a duplicate copy)",
+    "sync_jobs (builtEs/builtEn): added the one exception where the sync does change status: a still-new offer discarded in job-hunter becomes 'discarded'",
+    "dataFlow: 'every run is recorded in job_runs and audit_log' -> only sync_gmail writes job_runs; sync, labeling, import and move steps write audit_log (classify scripts do not)",
+    "connections: removed the partial Supabase project ref ('xsph...'), which the sensitive list says not to expose",
+    "uiNotes: '48px touch targets' -> '48px-high inputs and primary buttons' (tabs, chips and ghost buttons are 36-44px)"
+  ]
+}

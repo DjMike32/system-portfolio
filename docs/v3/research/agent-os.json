@@ -1,0 +1,266 @@
+{
+  "id": "agent-os",
+  "name": "Agent OS",
+  "paths": [
+    "/home/djmike/projects/agent-os"
+  ],
+  "kind": "devtool",
+  "status": "active",
+  "oneLinerEs": "Consola móvil (PWA) self-hosted para lanzar, supervisar y dirigir agentes de OpenCode desde el celular, sin abrir puertos a internet.",
+  "oneLinerEn": "Self-hosted mobile PWA to launch, supervise and steer OpenCode coding agents from a phone, with no ports open to the internet.",
+  "problemEs": "Los agentes de código que corren en la PC se detienen esperando permisos, se quedan estancados o terminan sin que nadie se entere. Agent OS es la capa de control y estado sobre la API interna de OpenCode: desde el teléfono se lanzan tareas sobre un proyecto, se aprueban permisos con un toque, se envían instrucciones, se interrumpen turnos y se revisan la actividad y el diff, con avisos push en cada transición. Está pensada para un solo usuario, en una sola máquina y con costo de infraestructura cero.",
+  "problemEn": "Coding agents running on a desktop stall, block on permission prompts or finish without anyone noticing. Agent OS is a control and state layer over OpenCode's internal API: from a phone you launch a task on a project, approve permissions in one tap, send follow-up instructions, interrupt a turn and review activity and diffs, with push notifications on every state change. It is built for a single user on a single machine, with zero infrastructure cost.",
+  "builtEs": [
+    "Tablero de sesiones en vivo con estados derivados (Trabajando, Estancada, Esperando aprobación, Formulario pendiente, Error, Listo), reconciliados cada 5 s contra sesiones, sesiones activas, permisos y formularios de OpenCode (server.mjs: refresh, STATE_LABEL)",
+    "Tiempo real por SSE (/api/stream) con heartbeat de 25 s; el cliente pasa a polling cada 7 s si se pierde el stream (server.mjs, public/index.html, README.md)",
+    "Hoja 'Nueva tarea': proyecto de ~/projects, agente y modelo opcionales (modelos gratuitos primero), instrucción y título (public/index.html, /api/agents, /api/models)",
+    "Aprobación de permisos en un toque (once | always | reject), continuar con instrucciones, interrumpir el turno, log legible y diff de archivos por sesión (/api/tasks/:sid/*)",
+    "Tareas programadas diarias o de lunes a viernes, con ventana de recuperación de 120 min tras una caída (schedulerTick, /api/schedule)",
+    "Catálogo de comandos locales ejecutados solo por id, con argv fijo, sin shell, cwd confinado, timeout, límite por hora, pausa global y salida redactada (lib/commands.mjs)",
+    "Autenticación: cookie HMAC con jti revocable en el servidor, CSRF, TOTP propio, re-autenticación para acciones sensibles, rate limit de login y allowlist por identidad de Tailscale",
+    "Notificaciones push por ntfy self-hosted: aprobación pendiente, tarea estancada, terminada, con error, tarea programada fallida, login bloqueado y cada ejecución de comando",
+    "Watchdog de estancamiento (umbral configurable, 5 min por defecto) que combina session.time.updated con el bus de eventos SSE de OpenCode para evitar falsos positivos en turnos largos",
+    "PWA instalable (manifest + service worker que nunca cachea /api) e iconos generados con un script Python solo con stdlib",
+    "preflight.sh: verificación del ecosistema tras reinicio (servicios systemd --user, linger, keepalive de WSL, túneles de Tailscale, salud por loopback, ausencia de exposición fuera de 127.0.0.1 y acceso externo a la consola)"
+  ],
+  "builtEn": [
+    "Live session board with derived states (Working, Stalled, Awaiting approval, Form pending, Error, Ready), reconciled every 5 s against OpenCode sessions, active sessions, permission requests and forms (server.mjs: refresh, STATE_LABEL)",
+    "Real-time updates over SSE (/api/stream) with a 25 s heartbeat; the client falls back to 7 s polling when the stream drops (server.mjs, public/index.html, README.md)",
+    "'New task' sheet: pick a ~/projects folder, optional agent and model (free models listed first), prompt and title (public/index.html, /api/agents, /api/models)",
+    "One-tap permission replies (once | always | reject), follow-up prompts, turn interrupt, readable activity log and per-session file diff (/api/tasks/:sid/*)",
+    "Scheduled tasks, daily or weekdays, with a 120-minute catch-up window after downtime (schedulerTick, /api/schedule)",
+    "Local command catalog executed by id only: fixed argv, no shell, confined cwd, timeout, hourly run cap, global pause and redacted output (lib/commands.mjs)",
+    "Auth: HMAC-signed cookie with server-side revocable jti, CSRF tokens, hand-rolled TOTP, re-auth for sensitive actions, login rate limiting and Tailscale identity allowlist",
+    "Push notifications through self-hosted ntfy: approval needed, stalled, finished, failed, scheduled task failed, login locked, and every command run",
+    "Stall watchdog (configurable threshold, 5 min by default) that combines session.time.updated with OpenCode's live SSE event bus to avoid false positives during long tool calls",
+    "Installable PWA (manifest + service worker that never caches /api) with icons generated by a stdlib-only Python script",
+    "preflight.sh: post-reboot ecosystem check (systemd --user services, linger, WSL keepalive, Tailscale tunnels, loopback health, no listeners outside 127.0.0.1, and external reachability of the console)"
+  ],
+  "hardPartsEs": [
+    "Seguridad sin dependencias: sesiones firmadas con HMAC-SHA256 y jti persistido en sessions.json (revocación individual y global), caducidad absoluta de 12 h y de 2 h por inactividad, comparaciones con timingSafeEqual y CSRF derivado de la sesión en todo método que cambia estado (server.mjs)",
+    "TOTP (RFC 6238) implementado a mano sobre node:crypto: codificación/decodificación base32, HMAC-SHA1, ventana de ±1 paso, flujo setup/confirm que escribe el secreto en un env con modo 600 (server.mjs)",
+    "Ejecución segura de comandos desde el móvil: solo ids validados por regex, argv[0] absoluto revalidado en cada ejecución, intérpretes de shell rechazados salvo opt-in explícito (allowShell), cwd resuelto con realpath dentro de ~/projects, entorno base fijo (no heredado) más variables validadas con lista de denegación para secretos, spawn detached en grupo propio para matar a los hijos con SIGKILL al vencer el timeout, salida capada a 64 KB y redactada dos veces (lib/commands.mjs)",
+    "Reconciliación de estado robusta: Promise.allSettled sobre cuatro endpoints de OpenCode con fallback al último valor conocido, detección de OpenCode caído, transiciones con supresión de falso 'terminada' en tareas recién creadas, y registro de la tarea en disco antes de enviar el prompt para no dejar sesiones huérfanas (server.mjs)",
+    "Watchdog de estancamiento alimentado por un consumidor SSE del bus de eventos de OpenCode con reconexión y backoff exponencial de 2 s a 30 s (startOcEventStream en server.mjs)",
+    "Redacción de secretos antes de escribir auditoría en events.jsonl: contraseña conocida y patrones sk-, ghp_, github_pat_, Bearer, xox, AKIA (server.mjs: redact)",
+    "Operación 24/7 en WSL2: tres servicios systemd --user con linger, keepalive de WSL al iniciar Windows, publicación solo por tailscale serve y verificación automatizada de exposición con ss (preflight.sh, README.md)"
+  ],
+  "hardPartsEn": [
+    "Dependency-free security: HMAC-SHA256 signed sessions with a jti persisted in sessions.json (single and global revocation), 12 h absolute and 2 h idle expiry, timingSafeEqual comparisons, and session-derived CSRF on every state-changing method (server.mjs)",
+    "Hand-rolled TOTP (RFC 6238) on node:crypto: base32 encode/decode, HMAC-SHA1, ±1 step window, setup/confirm flow writing the secret to a mode-600 env file (server.mjs)",
+    "Safe remote command execution: id-only regex, absolute argv[0] revalidated on every run, shell interpreters rejected unless explicitly opted in (allowShell), cwd realpath-confined to ~/projects, fixed (non-inherited) base env plus validated extras with a secrets denylist, detached spawn in its own process group so a timeout SIGKILLs all children, 64 KB output cap redacted twice (lib/commands.mjs)",
+    "Resilient state reconciliation: Promise.allSettled across four OpenCode endpoints with last-known fallback, upstream-down detection, transition logic that suppresses false 'finished' on brand-new tasks, and the task record persisted before the prompt is sent so sessions never go orphaned (server.mjs)",
+    "Stall watchdog fed by an SSE consumer of OpenCode's event bus, with reconnect and exponential backoff from 2 s to 30 s (startOcEventStream in server.mjs)",
+    "Secret redaction before audit lines hit events.jsonl: the known password plus sk-, ghp_, github_pat_, Bearer, xox and AKIA patterns (server.mjs: redact)",
+    "24/7 operation on WSL2: three systemd --user services with linger, a WSL keepalive at Windows startup, exposure only via tailscale serve, and an automated no-public-listener check with ss (preflight.sh, README.md)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "PWA client",
+        "role": "Login, session board, new-task and schedule sheets, task detail with log/diff tabs, command catalog",
+        "tech": "Vanilla HTML/CSS/JS, web manifest, service worker (public/index.html, public/sw.js)"
+      },
+      {
+        "name": "agent-os server",
+        "role": "HTTP API (29 method+path handlers), SSE broadcaster, OpenCode API client, reconciliation loop, stall watchdog, scheduler, auth (HMAC cookies, CSRF, TOTP)",
+        "tech": "Node.js stdlib only: node:http, fs, crypto, child_process (server.mjs)"
+      },
+      {
+        "name": "Command runner",
+        "role": "Validated catalog of local commands run by id with spawn(shell:false), limits, pause and audit",
+        "tech": "Node.js (lib/commands.mjs)"
+      },
+      {
+        "name": "OpenCode server",
+        "role": "Agent engine: sessions, prompts, permissions, forms, diffs, event bus",
+        "tech": "opencode serve on 127.0.0.1:4096, Basic auth"
+      },
+      {
+        "name": "ntfy",
+        "role": "Self-hosted push notifications to the phone",
+        "tech": "ntfy on 127.0.0.1:2586"
+      },
+      {
+        "name": "Tailscale Serve",
+        "role": "Only ingress: private HTTPS on the tailnet for console (8443), OpenCode (443) and ntfy (10000)",
+        "tech": "Tailscale Serve (WireGuard + tailnet TLS)"
+      },
+      {
+        "name": "File persistence",
+        "role": "Tasks, sessions, schedule, command runs and audit log",
+        "tech": "JSON/JSONL in ~/.local/share/agent-os"
+      },
+      {
+        "name": "Ops",
+        "role": "Always-on services and post-reboot verification",
+        "tech": "systemd --user + linger, WSL keepalive, preflight.sh (bash)"
+      }
+    ],
+    "services": [
+      "OpenCode (local server API)",
+      "ntfy (self-hosted)",
+      "Tailscale Serve"
+    ],
+    "dataFlow": "The phone PWA reaches the console only through tailscale serve on the private tailnet; every service listens on 127.0.0.1. After login (password + optional TOTP, HMAC cookie + CSRF token), the PWA opens an SSE stream. Every 5 s the Node server queries OpenCode's internal API (sessions, active sessions, permission requests, forms) with Basic auth, while a separate SSE consumer of OpenCode's event bus records per-session liveness; it derives a state per card, detects transitions, pushes ntfy notifications and broadcasts the full snapshot to clients. User actions (new task, permission decision, continue, stop) are proxied to OpenCode; catalog commands are spawned locally by id with fixed argv inside ~/projects. Tasks, sessions, schedules, runs and a redacted audit log are written as JSON/JSONL under ~/.local/share/agent-os."
+  },
+  "stack": [
+    "Node.js (stdlib only, ES modules, zero npm dependencies; Node 18+, reference service on Node 24)",
+    "Vanilla HTML/CSS/JavaScript PWA (web manifest, service worker)",
+    "Server-Sent Events",
+    "OpenCode server API",
+    "ntfy (self-hosted push)",
+    "Tailscale Serve / WireGuard",
+    "systemd --user on WSL2 Ubuntu",
+    "Bash (preflight.sh)",
+    "Python stdlib (generate_icons.py)",
+    "JSON / JSONL file persistence"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "1 (2026-10-25, 'docs: README de arquitectura, guia de uso y .gitignore')",
+      "evidence": "git log in /home/djmike/projects/agent-os"
+    },
+    {
+      "label": "Development phases",
+      "value": "4 phases documented as complete (infra, console, watchdog/hardening, scheduling + model selector)",
+      "evidence": "/home/djmike/projects/agent-os/README.md (Estado y limitaciones)"
+    },
+    {
+      "label": "npm dependencies",
+      "value": "0 (no package.json; only node: built-ins imported)",
+      "evidence": "/home/djmike/projects/agent-os/server.mjs imports; repo file list"
+    },
+    {
+      "label": "API handlers",
+      "value": "29 method+path handlers under /api/",
+      "evidence": "/home/djmike/projects/agent-os/server.mjs (http.createServer router)"
+    },
+    {
+      "label": "Backend LOC",
+      "value": "1,381 lines of JavaScript (server.mjs 1,042 + lib/commands.mjs 339)",
+      "evidence": "wc -l server.mjs lib/commands.mjs"
+    },
+    {
+      "label": "Frontend LOC",
+      "value": "1,008 lines in a single-file PWA (HTML+CSS+JS) + 31-line service worker",
+      "evidence": "wc -l public/index.html public/sw.js"
+    },
+    {
+      "label": "Ops/tooling LOC",
+      "value": "50 lines Bash (preflight.sh), 92 lines Python (generate_icons.py)",
+      "evidence": "wc -l preflight.sh generate_icons.py"
+    },
+    {
+      "label": "Docs",
+      "value": "408 lines (README 205 + docs/USO.md 203), including a Mermaid architecture diagram",
+      "evidence": "/home/djmike/projects/agent-os/README.md, /home/djmike/projects/agent-os/docs/USO.md"
+    },
+    {
+      "label": "Automated tests",
+      "value": "None; verification is preflight.sh plus manual testing (stated in README)",
+      "evidence": "/home/djmike/projects/agent-os/README.md (Limitaciones conocidas); no test files in repo"
+    },
+    {
+      "label": "Reconciliation cadence",
+      "value": "5 s loop; SSE heartbeat 25 s; client polling fallback 7 s",
+      "evidence": "/home/djmike/projects/agent-os/server.mjs, /home/djmike/projects/agent-os/public/index.html, README.md"
+    },
+    {
+      "label": "Session lifetime",
+      "value": "12 h absolute, 2 h idle; login lockout 60 s after 6 failures",
+      "evidence": "/home/djmike/projects/agent-os/server.mjs (COOKIE_TTL_MS, IDLE_TTL_MS, loginFails)"
+    },
+    {
+      "label": "Command limits",
+      "value": "timeout 1-3600 s (default 300), 0-120 runs/hour (default 6), 64 KB output, last 30 runs kept",
+      "evidence": "/home/djmike/projects/agent-os/lib/commands.mjs, README.md"
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/agent-os",
+    "repoVisibility": "private",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": [
+      "#0d1117",
+      "#161b22",
+      "#1c2330",
+      "#2d333b",
+      "#e6edf3",
+      "#9198a1",
+      "#4493f8",
+      "#3fb950",
+      "#d29922",
+      "#f85149",
+      "#a371f7"
+    ],
+    "fonts": [
+      "System UI sans-serif stack",
+      "ui-monospace (paths, log, diff)"
+    ],
+    "logoPaths": [
+      "/home/djmike/projects/agent-os/public/icon-192.png",
+      "/home/djmike/projects/agent-os/public/icon-512.png",
+      "/home/djmike/projects/agent-os/public/icon-maskable-512.png"
+    ],
+    "mediaPaths": [
+      "/home/djmike/projects/agent-os/docs/agentos-board.png",
+      "/home/djmike/projects/agent-os/docs/agentos-nueva-tarea.png",
+      "/home/djmike/projects/f4-job-creado.png",
+      "/home/djmike/projects/f4-programadas.png"
+    ],
+    "uiNotes": "GitHub-dark palette (CSS variables in public/index.html: --bg #0d1117, --card #161b22, --card2 #1c2330, --line #2d333b, --accent #4493f8, state colors ok #3fb950, warn #d29922, err #f85149, approval #a371f7). Mobile-first: sticky header with a small blue robot icon, green connection dot and a blue '+' button; stacked rounded cards with title, monospace ~/project path, model, relative time and a colored state pill; bottom sheets for New task, Schedule and Commands; detail view with Log/Diff tabs. UI copy is in Spanish. Media: agentos-board.png (945x973, session board with 'Listo' cards), agentos-nueva-tarea.png (945x973, 'Nueva tarea' sheet), f4-programadas.png and f4-job-creado.png (800x513, outside the repo, both the 'Tareas programadas' sheet: empty list with new-schedule form, and the model/instruction/title part of the form); in the two f4 screenshots emoji glyphs render as empty boxes."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "Do not record the live app: it only exists on a private tailnet, needs a password/TOTP and shows real session titles and paths.",
+      "Build an animated phone mockup in the portfolio (CSS/Framer Motion or Three.js) using the exact palette from public/index.html and the layout of docs/agentos-board.png.",
+      "Script a 10-12 s loop: tap '+', the 'Nueva tarea' sheet slides up (copy layout from docs/agentos-nueva-tarea.png), pick a fake project 'demo-app', tap 'Lanzar agente'.",
+      "A card appears with a 'Trabajando' pill and a pulsing connection dot; after ~2 s it flips to purple 'Esperando aprobación' while an ntfy-style push '🔔 Aprobación pendiente' drops from the top of the phone.",
+      "Tap '✓ Aprobar': the pill returns to 'Trabajando', then turns green 'Listo' with a second push '✅ Tarea terminada'; open the Diff tab showing a fake file list.",
+      "Optionally add a side diagram animating the Mermaid flow from README.md (Phone -> Tailscale -> agent-os -> OpenCode / ntfy), with packets traveling along the edges.",
+      "As a static fallback, use the two docs/ screenshots with a slow pan/zoom inside the phone frame (they show real session titles; blur or prefer the mockup)."
+    ],
+    "notes": "All mock data must be invented (fake project names, fake model id); never show the real tailnet hostname, session list or ntfy topic."
+  },
+  "sensitive": [
+    "Real tailnet hostname and machine name hard-coded in /home/djmike/projects/agent-os/preflight.sh (do not show or quote it)",
+    "Windows user profile path in preflight.sh (keepalive script location)",
+    "Values in ~/.config/agent-os/env (OPENCODE_SERVER_PASSWORD, NTFY_TOPIC, AGENTOS_TOTP_SECRET, AGENTOS_ALLOWED_LOGIN): name only, never values",
+    "Runtime data under ~/.local/share/agent-os (tasks, events.jsonl, sessions.json, command-runs.json, schedule.json)",
+    "docs/agentos-board.png shows real session titles, project folder names and a model id; acceptable but prefer mock data in animated previews",
+    "Repo is private on GitHub (confirmed via gh repo view): do not link it as public source unless the owner makes it public"
+  ],
+  "connections": [
+    "life-os: scripts/sync_all.sh reads NTFY_* variables from ~/.config/agent-os/env to send alerts through agent-os's ntfy instance (also listed in INVENTARIO-PROYECTOS.md)",
+    "jobmail: scripts/clasificar-cron.sh is designed to be launched from the agent-os command catalog by id, with live output visible in the panel",
+    "job-hunter: README.md references an agentos-bot.sh script to start/stop the bot service",
+    "life: default directory for scheduled jobs (resolveSafeDir(directory || 'life') in server.mjs; README mentions 'agentes de vida en un proyecto dedicado')",
+    "All projects under /home/djmike/projects are agent workspaces: PROJECTS_ROOT is hard-coded and every task/command is confined to it"
+  ],
+  "portfolioScore": 7,
+  "scoreReason": "Strong DevOps and security signal in a small, readable codebase: zero-dependency Node backend with hand-rolled HMAC sessions, CSRF, TOTP, rate limiting, safe process spawning with process-group kill, secret redaction, SSE plus polling fallback, a reconciliation loop over a third-party agent API, and real always-on ops (systemd --user, Tailscale-only exposure, automated preflight). It is timely (AI agent orchestration) and well documented. Held back by: no automated tests, a single squashed commit (no visible history), single-user/single-machine design with hard-coded paths, a private repo and no public demo.",
+  "timeline": {
+    "commits": 1,
+    "firstCommit": "2026-10-25",
+    "lastCommit": "2026-10-25"
+  },
+  "corrections": [
+    "visual.mediaPaths: removed inline annotations so every entry is a bare path that exists; moved the descriptions into uiNotes",
+    "f4-job-creado.png and f4-programadas.png inspected: both show the 'Tareas programadas' sheet (not a created-job confirmation); described accurately in uiNotes and noted missing emoji glyphs",
+    "hardParts (es/en): shell interpreters are rejected unless explicitly opted in with allowShell, not unconditionally (lib/commands.mjs SHELLS check)",
+    "hardParts (es/en): 'allowlisted env' rephrased to a fixed non-inherited base env plus validated extras with a secrets denylist (BASE_ENV, DENY_ENV in lib/commands.mjs)",
+    "builtEs/builtEn: added 'scheduled task failed' notification (server.mjs) and the stall threshold default of 5 min (STALL_MINUTES)",
+    "builtEs/builtEn: preflight.sh also checks external reachability of the console (README.md)",
+    "builtEs/builtEn: evidence for state labels changed from stateOf to STATE_LABEL in server.mjs, and polling fallback evidence now includes public/index.html",
+    "architecture: Tailscale component tech set to 'Tailscale Serve (WireGuard + tailnet TLS)' as worded in README.md",
+    "facts: Backend LOC value made exact (1,381) instead of approximate",
+    "previewPlan: approve button label corrected to '✓ Aprobar' (no 'Permitir una vez' exists in public/index.html); removed invented '+12/-3' diff numbers; static fallback now warns the screenshots show real session titles",
+    "sensitive: confirmed the board screenshot shows real session titles, folder names and a model id; repo privacy confirmed via gh repo view",
+    "connections (life-os): changed NTFY_URL/NTFY_TOPIC to NTFY_* and 'failure alerts' to 'alerts', since sync_all.sh only shows it loads NTFY_* variables"
+  ]
+}

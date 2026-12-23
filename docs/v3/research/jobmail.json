@@ -1,0 +1,264 @@
+{
+  "id": "jobmail",
+  "name": "JobMail",
+  "paths": [
+    "/home/djmike/projects/jobmail"
+  ],
+  "kind": "automation",
+  "status": "active",
+  "oneLinerEs": "Pipeline en Python que ingiere Gmail de forma incremental, clasifica los correos laborales con reglas y un LLM, y escribe etiquetas JobTracker/* de vuelta en Gmail.",
+  "oneLinerEn": "Python pipeline that incrementally ingests Gmail, classifies job-related mail with rules plus an LLM, and writes JobTracker/* labels back to Gmail.",
+  "problemEs": "En una búsqueda de empleo, las ofertas, las respuestas de reclutadores, las entrevistas y las estafas laborales se mezclan con el resto del correo. JobMail separa automáticamente lo laboral en 5 categorías (oferta_laboral, reclutador_respuesta, proceso_activo, scam_sospechoso, otro) y lo deja etiquetado en la propia bandeja de Gmail. Es una herramienta personal de su autor.",
+  "problemEn": "During a job search, offers, recruiter replies, interviews and job scams get buried in the rest of the inbox. JobMail automatically sorts job mail into 5 categories (job offer, recruiter reply, active process, suspected scam, other) and labels it inside Gmail itself. It is a personal tool built for its author.",
+  "builtEs": [
+    "Flujo OAuth de Google (InstalledAppFlow) con scopes gmail.modify y gmail.labels; el refresh token se guarda cifrado con AES-256-GCM y una clave derivada por HKDF-SHA256 (backend/jobmail/oauth.py, backend/jobmail/config.py, backend/jobmail/crypto.py)",
+    "Ingesta incremental con users.history.list a partir del último historyId, paginada y con topes por ciclo (20 páginas / 500 mensajes), lectura de solo metadatos y descarte de SPAM/TRASH (backend/jobmail/ingest.py)",
+    "Recuperación ante 410 Gone (historyId caducado): re-sincroniza con messages.list(q='newer_than:Nd') y reinicia el historyId (backend/jobmail/ingest.py)",
+    "Worker en Docker Compose que sincroniza cada 300 s (scripts.sync --watch), con servicio migrate one-shot de Alembic y healthchecks para Postgres y Redis (docker-compose.yml)",
+    "Clasificador en dos etapas: una regla barata determinista (0 tokens) para asuntos vacíos y correos cuyo dominio de remitente coincide con el de un destinatario, y después el LLM con un prompt few-shot de 10 ejemplos y salida JSON estricta (backend/jobmail/classify.py)",
+    "Cliente LLM genérico, que no conoce las categorías de JobMail, sobre la API HTTP de opencode serve (sesión, agente, prompt, wait, lectura y borrado de la sesión en finally) con autenticación Basic y reintentos (backend/jobmail/llm.py)",
+    "Umbral de confianza: lo que queda por debajo de CONFIDENCE_THRESHOLD (0.6 por defecto) se guarda marcado needs_review; una categoría desconocida se fuerza a 'otro' (backend/jobmail/classify.py, backend/jobmail/config.py)",
+    "CLI scripts.classify con --dry-run, --limit/--all, --apply-labels (opt-in) y --serve-llm, que arranca y apaga el servidor LLM por su cuenta (backend/scripts/classify.py)",
+    "Etiquetas JobTracker/<categoría> que se crean solas si faltan y se aplican con messages.modify (backend/jobmail/labels.py, backend/jobmail/gmail_client.py)",
+    "Script de cron que levanta la pila, migra, sincroniza y clasifica con etiquetas, pensado para lanzarse desde el catálogo de agent-os (scripts/clasificar-cron.sh)",
+    "Diagrama de arquitectura interactivo generado con Archify (docs/arquitectura.html, docs/ARQUITECTURA.md)"
+  ],
+  "builtEn": [
+    "Google OAuth installed-app flow with gmail.modify and gmail.labels scopes; the refresh token is stored encrypted with AES-256-GCM using an HKDF-SHA256-derived key (backend/jobmail/oauth.py, backend/jobmail/config.py, backend/jobmail/crypto.py)",
+    "Incremental ingestion with users.history.list from the last stored historyId, paginated with per-cycle caps (20 pages / 500 messages), metadata-only fetches and SPAM/TRASH filtering (backend/jobmail/ingest.py)",
+    "410 Gone recovery (expired historyId): resyncs via messages.list(q='newer_than:Nd') and resets the historyId (backend/jobmail/ingest.py)",
+    "Docker Compose worker that syncs every 300 s (scripts.sync --watch), with a one-shot Alembic migrate service and healthchecks for Postgres and Redis (docker-compose.yml)",
+    "Two-stage classifier: a deterministic zero-token rule for empty subjects and mail whose sender domain matches a recipient's domain, then the LLM with a 10-example few-shot prompt and strict JSON output (backend/jobmail/classify.py)",
+    "Domain-agnostic LLM client (it knows nothing about JobMail's categories) over the opencode serve HTTP API: create session, set agent, prompt, wait, read messages, always delete the session in finally, with Basic auth and retries (backend/jobmail/llm.py)",
+    "Confidence threshold: results below CONFIDENCE_THRESHOLD (0.6 by default) are saved but flagged needs_review; unknown categories are coerced to 'otro' (backend/jobmail/classify.py, backend/jobmail/config.py)",
+    "scripts.classify CLI with --dry-run, --limit/--all, opt-in --apply-labels and --serve-llm, which starts and stops the LLM server itself (backend/scripts/classify.py)",
+    "JobTracker/<category> Gmail labels, auto-created when missing and applied through messages.modify (backend/jobmail/labels.py, backend/jobmail/gmail_client.py)",
+    "Cron script that brings up the stack, migrates, syncs and classifies with labels, meant to be launched from the agent-os catalog (scripts/clasificar-cron.sh)",
+    "Interactive architecture diagram generated with Archify (docs/arquitectura.html, docs/ARQUITECTURA.md)"
+  ],
+  "hardPartsEs": [
+    "Sincronización incremental correcta: el historyId del perfil se pide ANTES de listar (límite inferior seguro), y history_id/last_sync_at solo avanzan si el ciclo termina sin errores; si algo falla se repiten los mismos ids y la deduplicación evita duplicados (backend/jobmail/ingest.py, sync_account)",
+    "Deduplicación portable: verificación previa con SELECT más INSERT ... ON CONFLICT DO NOTHING en PostgreSQL, con la restricción UNIQUE (cuenta, mensaje) como última red; funciona también en SQLite para los tests (backend/jobmail/store.py, save_messages; backend/jobmail/models.py)",
+    "Resiliencia ante la API de Google: tenacity con 4 intentos y backoff exponencial solo para 429/5xx y fallos de red, manejo de 404/410 por mensaje sin tirar el ciclo, y fallback ante 410 Gone (backend/jobmail/ingest.py)",
+    "Pipeline LLM robusto: extract_json recorre la respuesta con raw_decode para tolerar prosa o bloques ```json, errores tipados (LLMUnavailable no reintentable, LLMJSONError reintentable), y validación de esquema y del rango de confianza que dispara el reintento (backend/jobmail/llm.py)",
+    "Defensa contra prompt injection y privacidad: el prompt y el agente de opencode tratan el correo como dato y no como órdenes, y solo viajan al modelo remitente, asunto y un snippet recortado a 500 caracteres; nunca destinatarios ni cuerpo (backend/jobmail/classify.py, opencode.json)",
+    "Seguridad de secretos: tokens cifrados con AES-GCM y nonce aleatorio, imagen Docker con usuario no-root de UID fijo 1000 y secretos montados en solo lectura, nunca copiados a la imagen (backend/jobmail/crypto.py, backend/Dockerfile, docker-compose.yml)",
+    "Durabilidad: cada correo se confirma en PostgreSQL antes de etiquetarlo, así que un fallo de Gmail no pierde la clasificación; el error se cuenta y se sigue con el siguiente correo (backend/scripts/classify.py)",
+    "Suite de tests sin red ni Docker: 62 funciones de test en 11 archivos, SQLite en memoria, un Gmail falso (tests/fake_gmail.py) y httpx.MockTransport para el LLM (backend/tests/)",
+    "Particularidades de WSL: detecta y descarta el shim de opencode de Windows y cae al binario de nvm de cualquier versión de Node (backend/scripts/classify.py, backend/tests/test_opencode_bin.py)"
+  ],
+  "hardPartsEn": [
+    "Correct incremental sync: the profile historyId is fetched BEFORE listing (a safe lower bound), and history_id/last_sync_at only advance when the cycle finishes with no errors; on failure the same ids are retried and dedupe prevents duplicates (backend/jobmail/ingest.py, sync_account)",
+    "Portable dedupe: a pre-check SELECT plus INSERT ... ON CONFLICT DO NOTHING on PostgreSQL, with a UNIQUE (account, message) constraint as the final backstop; it also works on SQLite for tests (backend/jobmail/store.py, save_messages; backend/jobmail/models.py)",
+    "Google API resilience: tenacity with 4 attempts and exponential backoff only for 429/5xx and network errors, per-message 404/410 handling that never fails the whole cycle, and a 410 Gone fallback (backend/jobmail/ingest.py)",
+    "Robust LLM pipeline: extract_json scans the response with raw_decode to tolerate prose or ```json fences, typed errors (LLMUnavailable not retried, LLMJSONError retried), and schema and confidence-range validation that triggers a retry (backend/jobmail/llm.py)",
+    "Prompt-injection defense and privacy: both the prompt and the opencode agent treat the email as data, not instructions, and only sender, subject and a snippet cut to 500 chars reach the model, never recipients or the body (backend/jobmail/classify.py, opencode.json)",
+    "Secret handling: AES-GCM tokens with random nonces, a Docker image running as a non-root user with a fixed UID 1000, and secrets mounted read-only, never baked into the image (backend/jobmail/crypto.py, backend/Dockerfile, docker-compose.yml)",
+    "Durability: each email is committed to PostgreSQL before labeling, so a Gmail failure never loses a classification; the failure is counted and the run moves on to the next email (backend/scripts/classify.py)",
+    "Offline test suite: 62 test functions across 11 files, in-memory SQLite, a fake Gmail (tests/fake_gmail.py) and httpx.MockTransport for the LLM, with no network or Docker (backend/tests/)",
+    "WSL quirks: detects and skips the Windows opencode shim and falls back to the nvm binary of any Node version (backend/scripts/classify.py, backend/tests/test_opencode_bin.py)"
+  ],
+  "architecture": {
+    "components": [
+      {
+        "name": "OAuth / credentials",
+        "role": "Installed-app Google OAuth; stores the AES-256-GCM-encrypted refresh token in a .enc file and builds the Gmail service",
+        "tech": "google-auth-oauthlib, cryptography (AESGCM + HKDF)"
+      },
+      {
+        "name": "Ingestion worker (scripts.sync --watch)",
+        "role": "Every 300 s calls history.list from the stored historyId, fetches metadata, drops SPAM/TRASH and upserts into emails",
+        "tech": "Python, google-api-python-client, tenacity, Docker"
+      },
+      {
+        "name": "PostgreSQL",
+        "role": "Tables gmail_accounts, emails (unique per account+message) and classifications (history rows with model_id, prompt_version, source, needs_review)",
+        "tech": "PostgreSQL 16, SQLAlchemy 2.0, Alembic (2 migrations)"
+      },
+      {
+        "name": "Classifier (scripts.classify)",
+        "role": "Picks unclassified emails, applies the cheap rule or calls the LLM, applies the confidence threshold, commits each row",
+        "tech": "Python, httpx"
+      },
+      {
+        "name": "LLM server",
+        "role": "Local opencode serve with a 'clasificador' agent at temperature 0 that returns strict JSON",
+        "tech": "opencode serve HTTP API"
+      },
+      {
+        "name": "Labeler",
+        "role": "Creates JobTracker/* labels if missing and applies JobTracker/<category> through messages.modify",
+        "tech": "Gmail API"
+      },
+      {
+        "name": "Redis",
+        "role": "Provisioned in Compose with a healthcheck, reserved for a future ARQ queue and not used yet",
+        "tech": "redis:7-alpine"
+      }
+    ],
+    "services": [
+      "Gmail API (history.list, messages.get/list/modify, labels)",
+      "Google OAuth 2.0",
+      "opencode serve (local LLM gateway)"
+    ],
+    "dataFlow": "The user authorizes Gmail once through OAuth, and the refresh token is saved encrypted. A Docker Compose worker polls Gmail every 5 minutes with history.list from the last historyId, or falls back to messages.list newer_than:7d on the first run or after a 410. It fetches header metadata and the snippet, drops SPAM/TRASH and upserts rows into PostgreSQL's emails table with dedupe. On the host, scripts.classify selects emails that have no classification yet. Each one either matches a zero-token rule or is sent to opencode serve (sender, subject and a trimmed snippet only) with a few-shot prompt. The JSON reply is validated, and the result is committed to classifications, flagged needs_review below the confidence threshold. With --apply-labels it then writes JobTracker/<category> back to the message in Gmail."
+  },
+  "stack": [
+    "Python 3.14 (local) / python:3.12-slim (Docker image)",
+    "SQLAlchemy 2.0",
+    "Alembic",
+    "PostgreSQL 16 (postgres:16-alpine)",
+    "psycopg 3",
+    "Redis 7 (provisioned, unused)",
+    "google-api-python-client",
+    "google-auth / google-auth-oauthlib",
+    "cryptography (AES-256-GCM, HKDF-SHA256)",
+    "tenacity",
+    "httpx",
+    "python-dotenv",
+    "pytest",
+    "Docker / Docker Compose",
+    "Make",
+    "opencode serve (LLM)",
+    "Bash"
+  ],
+  "facts": [
+    {
+      "label": "Commits",
+      "value": "8",
+      "evidence": "git log --oneline | wc -l in /home/djmike/projects/jobmail"
+    },
+    {
+      "label": "First commit",
+      "value": "2026-10-23",
+      "evidence": "git log --reverse: 'Fase 0: scaffolding OAuth Gmail + etiquetas JobTracker'"
+    },
+    {
+      "label": "Last commit",
+      "value": "2026-12-04",
+      "evidence": "git log -1: 'fix: clasificar-cron.sh sin ruta fija a Node v24.18 e ignorar copias .env.*'"
+    },
+    {
+      "label": "Commit distribution",
+      "value": "7 of 8 commits between 2026-10-23 and 2026-10-25; one fix on 2026-12-04",
+      "evidence": "git log --date=short"
+    },
+    {
+      "label": "Test functions",
+      "value": "62 test functions in 11 test files (README states 58 tests, docs/ARQUITECTURA.md says 57; README/docs are older)",
+      "evidence": "grep -c 'def test_' backend/tests/*.py; README.md; docs/ARQUITECTURA.md"
+    },
+    {
+      "label": "Database tables",
+      "value": "3 (gmail_accounts, emails, classifications)",
+      "evidence": "backend/jobmail/models.py"
+    },
+    {
+      "label": "Alembic migrations",
+      "value": "2",
+      "evidence": "backend/alembic/versions/0001_initial.py, 0002_classifications.py"
+    },
+    {
+      "label": "Docker Compose services",
+      "value": "4 (db, redis, migrate, worker)",
+      "evidence": "docker-compose.yml"
+    },
+    {
+      "label": "Classification categories",
+      "value": "5 (oferta_laboral, reclutador_respuesta, proceso_activo, scam_sospechoso, otro)",
+      "evidence": "docs/PLAN.md, backend/jobmail/labels.py"
+    },
+    {
+      "label": "Few-shot examples in prompt",
+      "value": "10 (2 per category)",
+      "evidence": "backend/jobmail/classify.py _EJEMPLOS"
+    },
+    {
+      "label": "Sync interval",
+      "value": "300 s default",
+      "evidence": "docker-compose.yml SYNC_INTERVAL_SECONDS"
+    },
+    {
+      "label": "Default confidence threshold",
+      "value": "0.6",
+      "evidence": "backend/jobmail/config.py DEFAULT_CONFIDENCE_THRESHOLD"
+    },
+    {
+      "label": "Python LOC",
+      "value": "~4,430 total: package 2,026, CLI scripts 866, Alembic 212, tests 1,329",
+      "evidence": "wc -l backend/jobmail/*.py backend/scripts/*.py backend/alembic/**/*.py backend/tests/*.py"
+    },
+    {
+      "label": "CLI scripts",
+      "value": "5 (auth_gmail, check_connection, sync, classify, smoke_llm)",
+      "evidence": "backend/scripts/"
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/DjMike32/jobmail",
+    "repoVisibility": "private",
+    "liveNeedsAuth": true
+  },
+  "visual": {
+    "brandColors": [
+      "#0f172a",
+      "#22d3ee",
+      "#67e8f9",
+      "#94a3b8",
+      "#334155"
+    ],
+    "fonts": [
+      "JetBrains Mono (architecture diagram)",
+      "system sans-serif stack (architecture diagram)"
+    ],
+    "logoPaths": [],
+    "mediaPaths": [
+      "/home/djmike/projects/jobmail/docs/arquitectura.html",
+      "/home/djmike/projects/system-portfolio/public/assets/projects/jobmail.svg"
+    ],
+    "uiNotes": "There is no UI: it is a headless backend and CLI (the mobile/ folder is only a .gitkeep, and the Expo app is phase 4 and not built). The only visual asset in the repo is the Archify interactive architecture diagram (docs/arquitectura.html), with a dark slate/cyan palette (#0f172a, #22d3ee/#67e8f9 accents) in JetBrains Mono. The CLI prints one-line status output such as '[✓] ana@gmail.com: +12 nuevos · 3 descartados (SPAM/TRASH) · 0 errores ...' (README example with a placeholder address). The colors come from the diagram, not from a brand. jobmail.svg is an existing placeholder asset in the portfolio, not a project asset."
+  },
+  "previewPlan": {
+    "strategy": "generative",
+    "steps": [
+      "Build an abstract animated pipeline in the portfolio (SVG/Canvas or Three.js): an envelope stream entering from a 'Gmail' node, passing through 'history.list' into a Postgres cylinder, then a fork, where a 'rule' gate (0 tokens) and an 'LLM' node emit tags that fly back to Gmail as JobTracker/* labels",
+      "Use the five category names as colored chips (oferta_laboral, reclutador_respuesta, proceso_activo, scam_sospechoso, otro), and make scam_sospechoso flash red for contrast",
+      "Overlay a fake terminal typing the CLI with synthetic data only, e.g. 'make classify ARGS=\"--limit 5 --apply-labels\"', then the sync summary line format from the README with invented counts and the README's own placeholder address ana@gmail.com",
+      "Optionally show a JSON card being parsed out of noisy LLM prose to illustrate extract_json, using one of the fictional few-shot examples (Acme, Backend Python) from classify.py",
+      "Reuse the dark slate #0f172a plus cyan #22d3ee palette from docs/arquitectura.html; the static docs/arquitectura.html can also be screen-recorded locally (zoom and path highlighting) as a secondary clip"
+    ],
+    "notes": "Do not record a real run: the logs, DB and Gmail inbox contain real personal email metadata. The repo is private and there is no live URL."
+  },
+  "sensitive": [
+    "backend/secrets/*.enc: the encrypted Gmail refresh token. The filename itself is the owner's Gmail address (life-os reads it from the file stem), so never show this path or the file listing",
+    "backend/.env and the root .env (MASTER_KEY, Google OAuth client ID/secret, LLM_PASSWORD, DATABASE_URL): name the variables only",
+    "logs/classify.log and logs/llm.log: may contain real senders, subjects and classifications (not opened)",
+    "PostgreSQL data (pgdata volume): real email metadata (senders, recipients, subjects, snippets)",
+    "Any screenshot of the real Gmail inbox or JobTracker labels on real messages",
+    "The repo is PRIVATE on GitHub, so do not link it publicly unless the owner makes it public"
+  ],
+  "connections": [
+    "life-os: its scripts (sync_gmail.py, classify_bodies.py, apply_labels.py, repair_labels.py, sync_google.py) import JobMail's backend package (jobmail.config, jobmail.gmail_client, jobmail.credentials, jobmail.ingest); sync_gmail.py locates it through JOBMAIL_DIR and reuses JobMail's encrypted Gmail credential in backend/secrets/*.enc. life-os/ETAPA-1.md calls JobMail the natural base of its employment module",
+    "agent-os: scripts/clasificar-cron.sh is written to be launched from the agent-os catalog (by id) or a timer",
+    "INVENTARIO-PROYECTOS.md lists JobMail's Gmail OAuth (client id/secret + MASTER_KEY) and says life-os depends on the jobmail credential",
+    "system-portfolio already has a placeholder asset at public/assets/projects/jobmail.svg"
+  ],
+  "portfolioScore": 6.5,
+  "scoreReason": "It is solid backend and DevOps engineering on a small codebase: a correct incremental Gmail sync with a safe historyId advance and 410 recovery, portable idempotent upserts, typed retry policies, a defensive LLM pipeline (JSON extraction, schema validation, prompt-injection guard, privacy-minimized payload), encrypted secrets, a non-root Docker image, Alembic migrations and 62 offline tests. It also touches the AI and automation trend. Limits for a hiring manager: there is no UI or live demo, the repo is private, the history is short (8 commits, 7 of them in three days in October 2026 plus one fix in December), the planned REST API, Expo app, VPS deploy and Gemini fallback are not built, and Redis is provisioned but unused. It works best as a deep-dive card about backend reliability and LLM integration, not as a showcase piece.",
+  "timeline": {
+    "commits": 8,
+    "firstCommit": "2026-10-23",
+    "lastCommit": "2026-12-04"
+  },
+  "corrections": [
+    "Durability claim: removed 'the label is retried on the next pass'. README and the classify.py docstring say so, but emails_pendientes (backend/jobmail/store.py) skips any email that already has a classification, so a failed label is only counted, not retried",
+    "LLM client: 'provider-agnostic' changed to 'domain-agnostic' (llm.py says it does not know JobMail's categories; it is tied to the opencode serve API)",
+    "Compose: 'Postgres healthchecks' changed to healthchecks for Postgres and Redis (docker-compose.yml has one on db and one on redis)",
+    "Cheap rule: 'self-sent mail' changed to 'sender domain matches a recipient domain' (regla_barata checks whether the from_addr domain is among the to_addrs domains)",
+    "Connections: removed 'entry in src/data/profile.ts'; that file does not exist in system-portfolio",
+    "Connections: added sync_google.py and jobmail.ingest to the life-os imports, and noted JOBMAIL_DIR is used in sync_gmail.py",
+    "scoreReason: 'about 6 weeks' replaced with the real distribution (7 of 8 commits from 2026-10-23 to 2026-10-25, one fix on 2026-12-04); added a commit-distribution fact",
+    "Added the default CONFIDENCE_THRESHOLD of 0.6 (backend/jobmail/config.py) as a fact and in built items",
+    "uiNotes: the CLI example line now quotes the README exactly (placeholder ana@gmail.com) and notes that jobmail.svg is a portfolio placeholder"
+  ]
+}

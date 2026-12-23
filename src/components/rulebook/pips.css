@@ -1,0 +1,45 @@
+/* Viñetas con la forma del palo (dibujadas, no glifos): rombo, cuadrado, triángulo, círculo.
+   Sin position: un li posicionado se pinta en otra capa y el PDF extrae su texto fuera de orden (ATS). */
+.pip-list {
+  --pip: var(--color-cobalt);
+  --pip-shape: inset(0 round 1px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45em;
+}
+
+.pip-list > li {
+  display: grid;
+  grid-template-columns: 1.35em minmax(0, 1fr);
+}
+
+.pip-list > li::before {
+  content: '';
+  margin: 0.48em 0 0 0.15em;
+  width: 0.58em;
+  height: 0.58em;
+  background: var(--pip);
+  clip-path: var(--pip-shape);
+}
+
+.pip-list[data-suit='commerce'] {
+  --pip: var(--color-carmine);
+  --pip-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.pip-list[data-suit='agents'] {
+  --pip: var(--color-maize-deep);
+  --pip-shape: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.pip-list[data-suit='craft'] {
+  --pip: var(--color-jade);
+  --pip-shape: circle(50%);
+}
+
+@media print {
+  .pip-list > li::before {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

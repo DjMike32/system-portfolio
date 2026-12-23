@@ -1,0 +1,67 @@
+/* Shared stage for the synthetic demo pages: the oiled walnut table under the lamp,
+   the device or card the demo sits in, and the wooden token that labels it as a demo.
+   Each page sets one loop length (--T) and keeps every animation on it. */
+@font-face { font-family: 'Hepta Slab'; src: url('../../../node_modules/@fontsource-variable/hepta-slab/files/hepta-slab-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Atkinson Next'; src: url('../../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../../../node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../../../node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+
+:root {
+  --T: 8s;
+  --walnut: #1a120c; --stock: #f3f1ec; --stock-shade: #e4e0d7; --chip: #8a8379;
+  --ink: #1b1714; --ink-soft: #4a423b; --wood: #d9c3a0;
+  --carmine: #c2362b; --cobalt: #2453a3; --maize: #e3a21a; --maize-deep: #a8740c; --jade: #2e7a57;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 800px; overflow: hidden; }
+body {
+  position: relative;
+  background:
+    radial-gradient(ellipse 62% 70% at 50% 8%, rgb(255 217 160 / 0.22), transparent 70%),
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 52%, rgb(0 0 0 / 0.6)),
+    url('../../../public/textures/walnut_albedo.webp') center / 1100px;
+  background-color: var(--walnut);
+  font-family: 'Atkinson Next', system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+ul, ol { list-style: none; }
+
+/* A phone lying on the table: graphite body, lamp shadow falling toward the viewer. */
+.phone {
+  position: absolute; width: 360px; height: 740px; top: 30px; border-radius: 46px; padding: 12px;
+  background: linear-gradient(160deg, #3a3633, #191715 40%, #0f0d0c);
+  box-shadow: 0 0 0 1px #4a4542, 0 3px 4px rgb(0 0 0 / 0.5), 0 34px 50px -18px rgb(0 0 0 / 0.85);
+}
+.phone > .screen { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; }
+.phone > .screen::before {
+  content: ''; position: absolute; z-index: 50; top: 10px; left: 50%; width: 92px; height: 24px;
+  margin-left: -46px; border-radius: 12px; background: #050505;
+}
+
+/* A laptop-less window: the app canvas on a linen card with a chipboard edge. */
+.sheet {
+  position: absolute; border-radius: 16px; padding: 10px;
+  background:
+    repeating-linear-gradient(0deg, rgb(27 23 20 / 0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(27 23 20 / 0.025) 0 1px, transparent 1px 3px),
+    var(--stock);
+  box-shadow: 0 0 0 1px rgb(95 89 81 / 0.6), 0 2px 2px rgb(10 6 3 / 0.45), 0 26px 40px -16px rgb(10 6 3 / 0.8);
+}
+.sheet > .screen { position: relative; width: 100%; height: 100%; border-radius: 8px; overflow: hidden; }
+
+/* Wooden demo token. Its shape is the project's suit: .commerce ◆ .core ■ .agents ▲ .craft ●. */
+.demo-token {
+  position: absolute; left: 48px; bottom: 30px; z-index: 60; display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 18px 8px 13px; border-radius: 999px;
+  background: linear-gradient(180deg, #e3cfae, var(--wood) 60%, #c9b08a);
+  color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: 0.005em;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.55), 0 8px 14px -6px rgb(0 0 0 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.14);
+}
+.demo-token i { flex: none; display: block; width: 13px; height: 13px; }
+.demo-token.core i { background: var(--cobalt); border-radius: 2px; }
+.demo-token.commerce i { background: var(--carmine); transform: rotate(45deg) scale(0.86); border-radius: 1px; }
+.demo-token.craft i { background: var(--jade); border-radius: 50%; }
+.demo-token.agents i { width: 0; height: 0; border-left: 7.5px solid transparent; border-right: 7.5px solid transparent; border-bottom: 13px solid var(--maize-deep); }
+
+.mono { font-family: 'Atkinson Mono', ui-monospace, monospace; }
