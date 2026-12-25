@@ -17,11 +17,17 @@ export interface Env {
   coarsePointer: boolean
 }
 
-/** Con `needsGpu`, un WebGL emulado por CPU cuenta como que no hay. */
+/**
+ * Con `needsGpu`, un WebGL emulado por CPU cuenta como que no hay. Se mira el nombre del
+ * renderizador porque Chrome ignora `failIfMajorPerformanceCaveat` con SwiftShader.
+ */
 function hasWebGL(needsGpu: boolean): boolean {
   try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: needsGpu }))
+    const gl = document.createElement('canvas').getContext('webgl2')
+    if (!gl) return false
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+    return !(needsGpu && /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer))
   } catch {
     return false
   }
