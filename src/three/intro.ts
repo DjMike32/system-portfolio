@@ -1,4 +1,3 @@
-import { gsap } from '../lib/motion'
 import { CARD_D, CARD_W } from './layout'
 import { CARD_T } from './pieces'
 
@@ -23,9 +22,9 @@ const LAND_H = 0.3
 const TOUCH = 0.4
 export const DRAW = 0.5
 
-const expoOut = gsap.parseEase('expo.out')
-const inOut = gsap.parseEase('power2.inOut')
-const easeIn = gsap.parseEase('power2.in')
+const expoOut = (p: number) => (p >= 1 ? 1 : 1 - 2 ** (-10 * p))
+const inOut = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - 4 * (1 - p) ** 3)
+const easeIn = (p: number) => p ** 3
 
 export interface Pose {
   x: number

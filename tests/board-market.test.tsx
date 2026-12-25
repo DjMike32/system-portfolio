@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Content, Project, Skill } from '../src/content/types'
 import { stackHas, usedIn } from '../src/components/board/logic'
 
@@ -62,17 +62,15 @@ vi.mock('../src/content/content', () => ({
   content: {
     projects,
     roles: [{ id: 'r', org: 'Bank', stack: ['C#', '.NET'] }],
-    skills: [skill('ts', 'TypeScript'), skill('cs', 'C#'), skill('k8s', 'Kubernetes')],
+    skills: [skill('ts', 'TypeScript'), skill('cs', 'C#'), skill('k8s', 'Kubernetes'), skill('rpg', 'RPG')],
   } as unknown as Partial<Content>,
 }))
 
 const { default: Market } = await import('../src/sections/Market')
 const { I18nProvider } = await import('../src/lib/i18n')
-const { stage } = await import('../src/lib/stage')
 
 // render en jsdom con la máquina cargada: más margen que los 5 s por defecto
 describe('Market', { timeout: 20_000 }, () => {
-  beforeEach(() => stage.reset())
   const setup = () =>
     render(
       <I18nProvider initial="es">
@@ -87,10 +85,9 @@ describe('Market', { timeout: 20_000 }, () => {
     expect(document.body.textContent).not.toMatch(/%/)
   })
 
-  it('focus writes highlightedTech and lists the cards that use the skill', () => {
+  it('focus lists the projects that use the skill', () => {
     setup()
     fireEvent.focus(screen.getByRole('button', { name: 'TypeScript' }))
-    expect(stage.get().highlightedTech).toBe('TypeScript')
     const readout = document.getElementById('market-readout')!
     expect(within(readout).getByText('Se usa en:')).toBeInTheDocument()
     expect(within(readout).getByRole('link', { name: 'Card app' })).toHaveAttribute('href', '#p-app')
@@ -103,14 +100,12 @@ describe('Market', { timeout: 20_000 }, () => {
     expect(within(readout).getByRole('link', { name: 'Se usa en el trabajo' })).toHaveAttribute('href', '#board')
 
     fireEvent.click(screen.getByRole('button', { name: 'Kubernetes' }))
-    expect(stage.get().highlightedTech).toBe('Kubernetes')
     expect(within(readout).queryByRole('link')).toBeNull()
   })
 
-  it('leaving the market clears the highlight', () => {
-    const { container } = setup()
-    fireEvent.focus(screen.getByRole('button', { name: 'TypeScript' }))
-    fireEvent.pointerLeave(container.querySelector('#market')!)
-    expect(stage.get().highlightedTech).toBeNull()
+  it('links the bank role to its own section, not to a project card', () => {
+    setup()
+    fireEvent.focus(screen.getByRole('button', { name: 'RPG' }))
+    expect(screen.getByRole('link', { name: 'Card bank' })).toHaveAttribute('href', '#board')
   })
 })

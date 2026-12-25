@@ -17,8 +17,7 @@ import { GROUP_LABEL } from './labels'
 
 /**
  * El CV como reglamento: casos 1.0–6.0 con subcasos numerados y referencias
- * cruzadas entre ellos. Función pura de `content`: el reglamento del sitio y
- * cv.html leen la misma numeración.
+ * cruzadas entre ellos. Función pura de `content`; la usa cv.html.
  */
 
 export type CaseKey = 'profile' | 'experience' | 'projects' | 'skills' | 'education' | 'languages'

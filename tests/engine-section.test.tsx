@@ -10,7 +10,7 @@ const card = (id: string, suit: Project['suit'], kind: Project['kind'] = 'projec
   kind,
   period: '2025',
   status: kind === 'job' ? 'active' : 'live',
-  featured: false,
+  featured: id === 'store',
   pitch: { es: `Efecto ${id}`, en: `Effect ${id}` },
   problem: { es: 'p', en: 'p' },
   built: { es: ['b'], en: ['b'] },
@@ -26,7 +26,7 @@ const card = (id: string, suit: Project['suit'], kind: Project['kind'] = 'projec
 })
 
 vi.mock('../src/content/content', () => ({
-  content: { projects: [card('bank', 'core', 'job'), card('store', 'commerce')] } as Partial<Content>,
+  content: { projects: [card('bank', 'core', 'job'), card('tool', 'agents'), card('store', 'commerce')] } as Partial<Content>,
 }))
 
 const { default: Engine } = await import('../src/sections/Engine')
@@ -42,34 +42,29 @@ function Switch() {
 }
 
 describe('Engine', () => {
-  it('apila una carta por proyecto, en orden, con su ancla', () => {
+  it('muestra primero los destacados, cada uno con su ancla, y deja el puesto para Experiencia', () => {
     render(
       <I18nProvider initial="es">
         <Engine />
       </I18nProvider>,
     )
-    const section = document.getElementById('engine')!
-    expect(section.querySelector('[data-mode]')).toHaveAttribute('data-mode', 'stacked')
-    const ids = [...section.querySelectorAll('article')].map((a) => a.id)
-    expect(ids).toEqual(['p-bank', 'p-store'])
-    expect(screen.getByText('Carta inicial')).toBeInTheDocument()
-    // la carta del banco es el puesto de hoy, no un proyecto «en desarrollo»
-    expect(within(document.getElementById('p-bank')!).getByText('Puesto actual')).toBeInTheDocument()
-    expect(within(document.getElementById('p-store')!).queryByText('Puesto actual')).not.toBeInTheDocument()
+    const ids = [...document.getElementById('engine')!.querySelectorAll('article')].map((a) => a.id)
+    expect(ids).toEqual(['p-store', 'p-tool'])
+    expect(within(document.getElementById('p-store')!).getByText('En producción')).toBeInTheDocument()
   })
 
-  it('traduce el título, la guía de lectura y los palos', () => {
+  it('traduce el título, los subtítulos y las cartas', () => {
     render(
       <I18nProvider initial="es">
         <Switch />
         <Engine />
       </I18nProvider>,
     )
-    expect(screen.getByRole('heading', { level: 2, name: 'El motor' })).toBeInTheDocument()
-    expect(screen.getByText('Agentes e IA')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyectos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Más proyectos' })).toBeInTheDocument()
     fireEvent.click(screen.getByText('switch'))
-    expect(screen.getByRole('heading', { level: 2, name: 'The engine' })).toBeInTheDocument()
-    expect(screen.getByText('Agents & AI')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'More projects' })).toBeInTheDocument()
     expect(screen.getByText('Effect store')).toBeInTheDocument()
   })
 })

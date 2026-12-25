@@ -1,9 +1,8 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { ProjectSpread } from '../src/components/project/ProjectSpread'
 import type { Project } from '../src/content/types'
 import { I18nProvider, useI18n } from '../src/lib/i18n'
-import { stage } from '../src/lib/stage'
 
 const base: Project = {
   id: 'demo',
@@ -49,16 +48,14 @@ function Switch() {
   )
 }
 
-function renderSpread(project: Project = base) {
+function renderSpread(project: Project = base, compact = false) {
   return render(
     <I18nProvider initial="es">
       <Switch />
-      <ProjectSpread project={project} />
+      <ProjectSpread project={project} compact={compact} />
     </I18nProvider>,
   )
 }
-
-beforeEach(() => stage.reset())
 
 describe('ProjectSpread', () => {
   it('cambia todo el texto de la carta al pasar de ES a EN', () => {
@@ -82,21 +79,27 @@ describe('ProjectSpread', () => {
     const { unmount } = renderSpread()
     expect(screen.getByText('Demostración con datos sintéticos')).toBeInTheDocument()
     unmount()
-    renderSpread({ ...base, preview: { ...base.preview, synthetic: false } })
+    const plain = renderSpread({ ...base, preview: { ...base.preview, synthetic: false } })
     expect(screen.queryByText('Demostración con datos sintéticos')).not.toBeInTheDocument()
+    plain.unmount()
+    // la compacta la lleva como texto, fuera del detalle plegado
+    renderSpread(base, true)
+    expect(screen.getByText('Demostración con datos sintéticos').closest('details')).toBeNull()
   })
 
-  it('deja un hueco numerado y rotulado para cada pieza que falta', () => {
+  it('pliega el detalle técnico y deja a la vista lo esencial', () => {
     renderSpread()
-    const map = screen.getByRole('heading', { name: 'Contenido de la carta' }).parentElement!
-    const slots = within(map).getAllByRole('listitem')
-    expect(slots).toHaveLength(2)
-    expect(slots[0]).toHaveAttribute('data-present', 'true')
-    expect(slots[0]).not.toHaveTextContent('No incluido')
-    expect(slots[1]).toHaveAttribute('data-present', 'false')
-    expect(slots[1]).toHaveTextContent('2')
-    expect(slots[1]).toHaveTextContent('Repositorio público')
-    expect(slots[1]).toHaveTextContent('No incluido · Repositorio privado')
+    const details = document.querySelector('details')!
+    expect(details.open).toBe(false)
+    expect(details).toContainElement(screen.getByText('Hice el clasificador'))
+    expect(details).not.toContainElement(screen.getByText('Clasifica el correo entrante'))
+    expect(screen.getByText('Privado')).toBeInTheDocument()
+  })
+
+  it('la compacta no carga video', () => {
+    renderSpread(base, true)
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.getByRole('img', { name: 'Bandeja de prueba' })).toBeInTheDocument()
   })
 
   it('enlaza el código solo cuando hay repo, y en vivo solo cuando hay sitio', () => {
@@ -116,15 +119,6 @@ describe('ProjectSpread', () => {
     renderSpread({ ...base, links: { live: 'https://demo.example' } })
     expect(screen.getAllByRole('link')).toHaveLength(1)
     expect(screen.queryByRole('link', { name: /Código/ })).not.toBeInTheDocument()
-  })
-
-  it('escribe hoveredProject al tomar la carta y lo suelta al salir', () => {
-    renderSpread()
-    const card = document.getElementById('p-demo')!
-    fireEvent.pointerEnter(card)
-    expect(stage.get().hoveredProject).toBe('demo')
-    fireEvent.pointerLeave(card)
-    expect(stage.get().hoveredProject).toBeNull()
   })
 
   it('si falla el póster queda una cara con nombre, nunca una imagen rota', () => {

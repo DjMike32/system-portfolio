@@ -1,9 +1,30 @@
 .hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
-  min-height: 100dvh;
-  padding: 5.5rem clamp(1rem, 3vw, 3rem) 2rem;
+  padding: calc(var(--bar-h) + 1.25rem) clamp(1rem, 3vw, 3rem) 0;
+}
+
+/* La mesa 3D: se funde con el nogal de la página por abajo y aparece ya cargada */
+.hero__stage {
+  position: absolute;
+  inset: 0 0 auto;
+  /* en pantallas bajas el tablero crece más que la ventana: la mesa siempre cabe entera */
+  height: min(100%, 100dvh);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-lift);
+}
+.hero__stage[data-ready] {
+  opacity: 1;
+}
+.hero__stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 9rem;
+  background: linear-gradient(transparent, var(--color-walnut-950));
 }
 
 /* Tablero del jugador: cartón con su canto gris y la sombra de la lámpara */
@@ -113,32 +134,20 @@
   color: var(--color-ink);
 }
 
-/* Corredor reservado: la mesa 3D se ve por detrás */
-.hero__table {
-  position: relative;
-  min-height: 60svh;
-}
-
+/* Hueco de la mesa: la escena 3D se ve por detrás; sin ella, el póster */
 .hero__table img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% 50%;
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%);
+  height: auto;
+  border-radius: var(--radius-card);
 }
 
 @media (min-width: 1024px) {
   .hero {
     grid-template-columns: minmax(25rem, 1fr) 2fr;
+    align-items: center;
     gap: clamp(1rem, 2vw, 2.5rem);
+    min-height: 100dvh;
     padding-bottom: 3rem;
-  }
-  .hero__table {
-    min-height: 0;
-  }
-  .hero__table img {
-    object-position: 50% 50%;
   }
 }

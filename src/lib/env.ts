@@ -3,9 +3,9 @@ import { prefersReducedMotion } from './motion'
 
 /**
  * Nivel de la capa 3D:
- * - high: escena completa con posproceso
- * - low: escena simplificada (menos piezas, sin posproceso, DPR 1)
- * - off: sin WebGL; la mesa es la textura CSS y las cartas son DOM
+ * - high: escena completa, con sombras
+ * - low: escritorio modesto (menos piezas, sin sombras, DPR 1)
+ * - off: teléfonos, tabletas y equipos sin GPU; el inicio muestra el póster de la mesa
  * `?tier=high|low|off` lo fuerza (pruebas y capturas).
  */
 export type Tier = 'high' | 'low' | 'off'
@@ -17,10 +17,11 @@ export interface Env {
   coarsePointer: boolean
 }
 
-function hasWebGL(): boolean {
+/** Con `needsGpu`, un WebGL emulado por CPU cuenta como que no hay. */
+function hasWebGL(needsGpu: boolean): boolean {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+    return Boolean(canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: needsGpu }))
   } catch {
     return false
   }
@@ -30,23 +31,18 @@ export function detectEnv(): Env {
   if (typeof window === 'undefined') {
     return { tier: 'off', webgl: false, reducedMotion: true, coarsePointer: false }
   }
-  const webgl = hasWebGL()
   const reducedMotion = prefersReducedMotion()
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches
   const forced = new URLSearchParams(window.location.search).get('tier')
   if (forced === 'high' || forced === 'low' || forced === 'off') {
+    const webgl = hasWebGL(false)
     return { tier: webgl ? forced : 'off', webgl, reducedMotion, coarsePointer }
   }
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+  const webgl = hasWebGL(true)
   let tier: Tier = 'high'
-  if (!webgl || nav.connection?.saveData) tier = 'off'
-  else if (
-    (nav.hardwareConcurrency ?? 8) <= 4 ||
-    (nav.deviceMemory ?? 8) <= 4 ||
-    coarsePointer ||
-    window.innerWidth < 768
-  )
-    tier = 'low'
+  if (!webgl || nav.connection?.saveData || coarsePointer || window.innerWidth < 1024) tier = 'off'
+  else if ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4) tier = 'low'
   return { tier, webgl, reducedMotion, coarsePointer }
 }
 

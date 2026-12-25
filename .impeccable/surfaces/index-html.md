@@ -13,6 +13,16 @@ Memorable moment: the cards punching out of a die-cut sheet and landing on the w
 
 Unresolved decisions (owner to confirm): ES as default language; whether to publish his photo; deployment to Vercel.
 
+## Revision 2026-12-25 (owner feedback: less cluttered, more fluid)
+
+This overrides the contract below wherever they disagree:
+
+- The 3D table lives only in the hero: it scrolls away with the page and stops rendering off screen. Phones, tablets and machines without a GPU get the poster instead. No depth of field, no scroll-driven camera.
+- Native scroll. No pinned sequence, no card flips, no scroll or animation library.
+- Projects: featured ones full width, the rest in a compact grid; the technical detail folds behind "Cómo está hecho". The bank role appears only under Experiencia.
+- Plain section names (Proyectos, Experiencia, Habilidades, Contacto) in one solid top bar; nothing floats over the content.
+- Removed: reading aid, cost/production/contents blocks, turn track, box contents, score-track loader, and the rulebook section (the full CV stays in cv.html and the PDFs).
+
 ## Direction contract
 
 THESIS: His work is an engine, not a gallery. Every project is a card on a live tableau, wired to the services it consumes and produces, with data visibly flowing between them. It refuses the category default: a hero headline over a grid of equal project cards and skill chips.

@@ -1,7 +1,6 @@
 import { ArrowDown, Download } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Meeple } from '../components/chrome/Meeple'
-import { useSectionTrigger } from '../components/chrome/useSectionTrigger'
 import { ResourceIcon } from '../components/icons/resources'
 import { SuitIcon } from '../components/icons/suits'
 import { Tile } from '../components/ui/Tile'
@@ -11,11 +10,13 @@ import { SUITS, type L10n } from '../content/types'
 import { ui } from '../content/ui'
 import { useEnv } from '../lib/env'
 import { useI18n } from '../lib/i18n'
-import { scrollToId, useLenis } from '../lib/scroll'
 import '../components/chrome/Hero.css'
 
+// La escena 3D es un chunk aparte: el texto pinta antes que WebGL.
+const Stage = lazy(() => import('../three/Stage'))
+
 const T = {
-  seeEngine: { es: 'Ver cómo encajan los proyectos', en: 'See how the projects fit together' },
+  seeEngine: { es: 'Ver proyectos', en: 'See projects' },
   poster: {
     es: 'La mesa con las cartas de los proyectos en cuatro columnas por palo, unidas por vías de recursos.',
     en: 'The table with the project cards in four suit columns, joined by resource tracks.',
@@ -26,18 +27,21 @@ const T = {
 const LANG_CODE: Record<string, string> = { Spanish: 'ES', English: 'EN', French: 'FR' }
 
 export default function Hero() {
-  const ref = useRef<HTMLElement>(null)
   const { t, locale } = useI18n()
-  const { tier } = useEnv()
-  const lenis = useLenis()
+  const { tier, reducedMotion } = useEnv()
+  const [lost, setLost] = useState(false)
   const [posterOk, setPosterOk] = useState(true)
   const { profile } = content
-  useSectionTrigger(ref, 'hero')
 
   const city = t(profile.location).split(',')[0]
 
   return (
-    <section id="hero" ref={ref} aria-labelledby="hero-title" className="hero">
+    <section id="hero" aria-labelledby="hero-title" className="hero">
+      {tier !== 'off' && !lost && (
+        <Suspense fallback={null}>
+          <Stage tier={tier} reducedMotion={reducedMotion} onLost={() => setLost(true)} />
+        </Suspense>
+      )}
       <div className="hero__board linen">
         {SUITS.map((s) => (
           <SuitIcon key={s} suit={s} size={12} className={`hero__corner hero__corner--${s}`} />
@@ -75,14 +79,7 @@ export default function Hero() {
             {t(ui.writeMe)}
           </Tile>
         </div>
-        <a
-          className="hero__next"
-          href="#engine"
-          onClick={(e) => {
-            e.preventDefault()
-            scrollToId('engine', lenis)
-          }}
-        >
+        <a className="hero__next" href="#engine">
           {t(T.seeEngine)}
           <ArrowDown size={16} strokeWidth={1.75} aria-hidden />
         </a>
@@ -90,7 +87,7 @@ export default function Hero() {
 
       {/* Hueco de la mesa: la escena 3D se ve detrás; sin WebGL, el póster del tableau */}
       <div className="hero__table">
-        {tier === 'off' && posterOk && (
+        {(tier === 'off' || lost) && posterOk && (
           <img
             src="/previews/tableau-poster.webp"
             alt={t(T.poster)}

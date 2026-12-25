@@ -1,15 +1,16 @@
 import type { L10n } from './types'
-import type { SectionId } from '../lib/stage'
 
-/** Textos de interfaz. Las secciones agregan aquí sus claves (cada builder la suya). */
+export type SectionId = 'hero' | 'engine' | 'board' | 'market' | 'contact'
+export const SECTION_IDS: readonly SectionId[] = ['hero', 'engine', 'board', 'market', 'contact']
+
+/** Textos de interfaz compartidos entre secciones. */
 export const ui = {
   skip: { es: 'Saltar al contenido', en: 'Skip to content' },
   sections: {
     hero: { es: 'Inicio', en: 'Start' },
-    engine: { es: 'El motor', en: 'The engine' },
-    board: { es: 'Tablero del jugador', en: 'Player board' },
-    market: { es: 'Mercado de recursos', en: 'Resource market' },
-    rulebook: { es: 'Reglamento', en: 'Rulebook' },
+    engine: { es: 'Proyectos', en: 'Projects' },
+    board: { es: 'Experiencia', en: 'Experience' },
+    market: { es: 'Habilidades', en: 'Skills' },
     contact: { es: 'Contacto', en: 'Contact' },
   } satisfies Record<SectionId, L10n>,
   downloadCv: { es: 'Descargar CV', en: 'Download CV' },

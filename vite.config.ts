@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 // Dos páginas: el portafolio (index.html, con la mesa 3D) y el CV imprimible
-// (cv.html, sin WebGL). three/R3F/drei van en su propio chunk, cargado tarde.
+// (cv.html, sin WebGL). three/R3F quedan aparte por el import() de Hero: sin manualChunks,
+// que arrastraba React a ese chunk y obligaba a descargarlo en todas las páginas.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
@@ -14,12 +15,6 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         cv: resolve(import.meta.dirname, 'cv.html'),
         notfound: resolve(import.meta.dirname, '404.html'),
-      },
-      output: {
-        manualChunks(id) {
-          if (/node_modules\/(three|@react-three|postprocessing|maath|three-stdlib|troika)/.test(id)) return 'three'
-          if (/node_modules\/(gsap|@gsap|lenis)/.test(id)) return 'motion'
-        },
       },
     },
   },

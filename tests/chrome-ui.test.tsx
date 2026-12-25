@@ -1,10 +1,8 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Contenido de prueba con cuentas conocidas: así se ve que la caja cuenta, no copia números.
 const fixture = vi.hoisted(() => {
   const l = (es: string, en: string) => ({ es, en })
-  const project = (id: string, suit: string, status: string) => ({ id, name: id, suit, status })
   return {
     profile: {
       name: 'Michael Chang',
@@ -25,103 +23,15 @@ const fixture = vi.hoisted(() => {
         { name: l('Francés', 'French'), level: l('A2', 'A2') },
       ],
     },
-    services: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
-    projects: [
-      project('p1', 'core', 'live'),
-      project('p2', 'commerce', 'live'),
-      project('p3', 'commerce', 'private'),
-      project('p4', 'agents', 'archived'),
-      project('p5', 'core', 'active'),
-    ],
   }
 })
 
 vi.mock('../src/content/content', () => ({ content: fixture }))
 
-// jsdom no tiene WebGL (tier off); el cargador se prueba forzando el nivel.
-const env = vi.hoisted(() => ({ tier: 'off' as 'off' | 'high' }))
-vi.mock('../src/lib/env', () => ({
-  useEnv: () => ({ tier: env.tier, webgl: env.tier !== 'off', reducedMotion: false, coarsePointer: false }),
-}))
-
-import Chrome, { ScoreTrack } from '../src/components/chrome/Chrome'
-import { boxContents } from '../src/components/chrome/box'
+import Chrome from '../src/components/chrome/Chrome'
 import { I18nProvider } from '../src/lib/i18n'
-import { stage } from '../src/lib/stage'
 import Contact from '../src/sections/Contact'
 import Hero from '../src/sections/Hero'
-
-describe('boxContents', () => {
-  it('cuenta cartas, producción, servicios y palos desde el contenido', () => {
-    expect(boxContents(fixture as never)).toEqual({ cards: 5, live: 2, services: 3, suits: 3 })
-  })
-})
-
-describe('track de puntuación', () => {
-  const at = (progress: number, done = false) => {
-    const { unmount } = render(
-      <I18nProvider initial="es">
-        <ScoreTrack progress={progress} done={done} />
-      </I18nProvider>,
-    )
-    const now = screen.getByRole('progressbar').getAttribute('aria-valuenow')
-    unmount()
-    return now
-  }
-
-  it('avanza por casillas enteras (una por carta) según loadProgress', () => {
-    expect(at(0)).toBe('1')
-    expect(at(0.5)).toBe('3')
-    expect(at(0.6)).toBe('3')
-    expect(at(1.4)).toBe('5')
-    expect(at(0.1, true)).toBe('5')
-  })
-
-  it('se retira al quedar lista la escena, o solo si la escena nunca avisa', () => {
-    vi.useFakeTimers()
-    env.tier = 'high'
-    try {
-      const view = () =>
-        render(
-          <I18nProvider initial="es">
-            <Chrome />
-          </I18nProvider>,
-        )
-      const first = view()
-      expect(screen.getByRole('progressbar')).toBeInTheDocument()
-      act(() => stage.set({ ready: true }))
-      act(() => {
-        vi.advanceTimersByTime(1000)
-      })
-      expect(screen.queryByRole('progressbar')).toBeNull()
-      first.unmount()
-
-      act(() => stage.reset())
-      view()
-      act(() => {
-        vi.advanceTimersByTime(19000)
-      })
-      expect(screen.getByRole('progressbar')).toBeInTheDocument()
-      act(() => {
-        vi.advanceTimersByTime(1500)
-      })
-      expect(screen.queryByRole('progressbar')).toBeNull()
-    } finally {
-      env.tier = 'off'
-      stage.reset()
-      vi.useRealTimers()
-    }
-  })
-
-  it('no aparece sin WebGL (tier off)', () => {
-    render(
-      <I18nProvider initial="es">
-        <Chrome />
-      </I18nProvider>,
-    )
-    expect(screen.queryByRole('progressbar')).toBeNull()
-  })
-})
 
 describe('idioma', () => {
   it('las fichas ES|EN cambian html[lang], aria-pressed y el texto', () => {
@@ -146,15 +56,23 @@ describe('idioma', () => {
     expect(screen.getByText('Open to remote roles')).toBeInTheDocument()
   })
 
-  it('el índice marca la sección actual con aria-current', () => {
+  it('«Índice» abre las secciones; Escape o elegir una lo cierra', () => {
     render(
       <I18nProvider initial="es">
         <Chrome />
       </I18nProvider>,
     )
-    const current = screen.getAllByRole('link', { current: 'location' })
-    expect(current.length).toBeGreaterThan(0)
-    current.forEach((a) => expect(a).toHaveAttribute('href', '#hero'))
+    const toggle = screen.getByRole('button', { name: 'Índice' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveFocus()
+
+    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('link', { name: 'Proyectos' }))
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
 
@@ -163,20 +81,16 @@ describe('contacto', () => {
     vi.useRealTimers()
   })
 
-  it('muestra las cuentas de la caja calculadas', () => {
+  it('da los dos PDF y el CV en la web, en el idioma activo', () => {
     render(
       <I18nProvider initial="es">
         <Contact />
       </I18nProvider>,
     )
-    const box = within(screen.getByRole('heading', { name: 'Contenido de la caja' }).parentElement!)
-    expect(box.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      '5cartas',
-      '2proyectos en producción',
-      '3servicios conectados',
-      '3palos',
-    ])
-    expect(screen.getByText('© 2026 Michael Chang')).toBeInTheDocument()
+    const href = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href')
+    expect(href(/CV en español/)).toBe('/cv/es.pdf')
+    expect(href(/CV en inglés/)).toBe('/cv/en.pdf')
+    expect(href(/CV completo/)).toBe('/cv.html?lang=es')
   })
 
   it('copiar el correo anuncia «Copiado» por aria-live y vuelve al reposo', async () => {

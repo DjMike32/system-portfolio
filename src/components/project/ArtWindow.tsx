@@ -10,11 +10,11 @@ import { engineCopy as copy } from './copy'
 
 /**
  * Ventana de arte de la carta: póster siempre debajo y el video en bucle
- * encima, que solo corre con ≥ 50 % visible, la carta activa y movimiento
- * permitido. Con movimiento reducido, el póster y una ficha «Reproducir».
+ * encima, que solo corre con ≥ 50 % visible y movimiento permitido; `still`
+ * deja solo el póster. Con movimiento reducido, el póster y una ficha «Reproducir».
  * Si falla el video queda el póster; si falla el póster, una cara impresa.
  */
-export function ArtWindow({ project, active = true }: { project: Project; active?: boolean }) {
+export function ArtWindow({ project, still = false }: { project: Project; still?: boolean }) {
   const { t } = useI18n()
   const { preview, suit, name } = project
   const ref = useRef<HTMLElement>(null)
@@ -31,8 +31,8 @@ export function ArtWindow({ project, active = true }: { project: Project; active
     preview.webm && { src: preview.webm, type: 'video/webm' },
     preview.mp4 && { src: preview.mp4, type: 'video/mp4' },
   ].filter((s): s is { src: string; type: string } => Boolean(s))
-  const hasVideo = sources.length > 0 && !videoFailed
-  const playing = hasVideo && active && visible && (!reduced || userPlay)
+  const hasVideo = !still && sources.length > 0 && !videoFailed
+  const playing = hasVideo && visible && (!reduced || userPlay)
 
   useEffect(() => {
     const el = ref.current
@@ -53,7 +53,7 @@ export function ArtWindow({ project, active = true }: { project: Project; active
   }, [playing])
 
   return (
-    <figure ref={ref} className="art" data-suit={suit}>
+    <figure ref={ref} className="art">
       {posterFailed ? (
         <div className="art__fallback" role="img" aria-label={t(preview.alt)}>
           <SuitIcon suit={suit} size={56} color={SUIT_META[suit].onColor} />
@@ -99,12 +99,7 @@ export function ArtWindow({ project, active = true }: { project: Project; active
           ))}
         </video>
       )}
-      {preview.synthetic && <figcaption className="art__stamp">{t(ui.synthetic)}</figcaption>}
-      {project.status === 'private' && (
-        <span className="art__seal" aria-hidden>
-          {t(copy.status.private)}
-        </span>
-      )}
+      {preview.synthetic && !still && <figcaption className="art__stamp">{t(ui.synthetic)}</figcaption>}
       {hasVideo && reduced && (
         <Tile
           face="walnut"

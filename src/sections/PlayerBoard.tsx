@@ -1,10 +1,6 @@
-import { useRef } from 'react'
-import { useSectionTrigger } from '../components/chrome/useSectionTrigger'
 import { boardCopy as copy } from '../components/board/copy'
 import { Laurel } from '../components/board/Laurel'
-import { TurnTrack } from '../components/board/TurnTrack'
 import { SuitIcon } from '../components/icons/suits'
-import { TechIcon } from '../components/icons/tech'
 import { Token } from '../components/ui/Token'
 import { content } from '../content/content'
 import { ui } from '../content/ui'
@@ -12,21 +8,17 @@ import { useI18n } from '../lib/i18n'
 import '../components/board/board.css'
 
 export default function PlayerBoard() {
-  const ref = useRef<HTMLElement>(null)
   const { t, tl, locale } = useI18n()
-  useSectionTrigger(ref, 'board')
   const role = content.roles[0]
   const edu = content.education[0]
   const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' })
   const fmt = (ym: string) => month.format(new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1))
 
   return (
-    <section id="board" ref={ref} aria-labelledby="board-title" className="board">
-      <header className="board__head">
-        <h2 id="board-title" className="board__title">
-          {t(ui.sections.board)}
-        </h2>
-        <p className="board__lead">{t(copy.lead)}</p>
+    <section id="board" aria-labelledby="board-title" className="board">
+      <header className="section-head">
+        <h2 id="board-title">{t(ui.sections.board)}</h2>
+        <p>{t(content.profile.bio)}</p>
       </header>
 
       {role && (
@@ -47,28 +39,15 @@ export default function PlayerBoard() {
             </p>
             <p className="pboard__summary">{t(role.summary)}</p>
 
-            <TurnTrack start={role.start} end={role.end} />
-
-            <h4 className="pboard__h">{t(copy.actions)}</h4>
-            <ul className="rules" role="list">
+            <ul className="pboard__list">
               {tl(role.highlights).map((h) => (
-                <li key={h} className="rules__box">
-                  <SuitIcon suit="core" size={12} className="rules__pip" />
-                  <p>{h}</p>
-                </li>
+                <li key={h}>{h}</li>
               ))}
             </ul>
 
-            <h4 className="pboard__h">{t(copy.stack)}</h4>
-            <ul className="pboard__stack" role="list">
-              {role.stack.map((s) => (
-                <li key={s}>
-                  <Token wood="core" icon={<TechIcon label={s} size={14} />}>
-                    {s}
-                  </Token>
-                </li>
-              ))}
-            </ul>
+            <p className="pboard__stack">
+              <strong>{t(copy.stack)}:</strong> {role.stack.join(' · ')}
+            </p>
           </div>
         </article>
       )}

@@ -1,14 +1,6 @@
 import type { Project, Skill } from '../../content/types'
 import { techIcon, techKey } from '../icons/tech'
 
-/** Primer día de cada mes desde `start` ('YYYY-MM') hasta `end` o `now`, ambos incluidos. */
-export function turnMonths(start: string, end?: string, now: Date = new Date()): Date[] {
-  const [sy, sm] = start.split('-').map(Number)
-  const [ey, em] = end ? end.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1]
-  const count = Math.max(1, (ey - sy) * 12 + (em - sm) + 1)
-  return Array.from({ length: count }, (_, i) => new Date(sy, sm - 1 + i, 1))
-}
-
 /** Claves con las que una etiqueta puede aparecer en un stack: «RPG (IBM i)» → rpg, ibmi; «Vue 3» → vue3, vue. */
 function keys(label: string): string[] {
   const parts = [label, ...label.split(/[/()]/)].map((p) => p.trim()).filter(Boolean)

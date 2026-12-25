@@ -57,13 +57,16 @@
 
 :root {
   color-scheme: dark;
-  --lamp-pool: radial-gradient(ellipse 75% 55% at 62% 8%, rgb(255 217 160 / 0.17), transparent 72%);
+  --bar-h: 4rem;
+  --section-y: clamp(3.5rem, 7vw, 6rem);
 }
 
 html {
   background-color: var(--color-walnut-900);
   scrollbar-color: var(--color-walnut-500) var(--color-walnut-950);
   scrollbar-width: thin;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar-h);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -74,12 +77,11 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--color-stock);
-  background-color: var(--color-walnut-900);
-  /* La mesa también existe sin WebGL: textura horneada + charco de luz */
-  background-image: var(--lamp-pool), url('/textures/walnut_albedo.webp');
-  background-size: 100% 100vh, 1400px auto;
-  background-repeat: no-repeat, repeat;
-  background-attachment: fixed, fixed;
+  background-color: var(--color-walnut-950);
+  /* Nogal muy atenuado, para que la veta no compita con el texto. Sin background-attachment:
+     fixed, que obliga a repintar toda la pantalla en cada paso del scroll. */
+  background-image: linear-gradient(rgb(18 12 8 / 0.8) 0 0), url('/textures/walnut_albedo.webp');
+  background-size: auto, 1400px auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   caret-color: var(--color-carmine);
@@ -117,6 +119,22 @@ p {
   text-wrap: pretty;
 }
 
+.section-head {
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+.section-head h2 {
+  color: var(--color-stock);
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.section-head p {
+  max-width: 62ch;
+  margin: 0.9rem 0 0;
+  color: var(--color-stock-shade);
+  font-size: 1.125rem;
+}
+
 /* Números, referencias de caso y código: siempre tabulares */
 .data {
   font-family: var(--font-data);
@@ -148,21 +166,6 @@ p {
 }
 .skip-link:focus-visible {
   top: 1rem;
-}
-
-/* Lenis: scroll suave solo en escritorio y sin movimiento reducido */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

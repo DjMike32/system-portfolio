@@ -2,12 +2,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { techKey } from '../components/icons/tech'
 import { content } from '../content/content'
 import type { L10n } from '../content/types'
 import { useI18n } from '../lib/i18n'
-import { DUR } from '../lib/motion'
-import { stage, type StageState } from '../lib/stage'
 import { loadImage, loadMeeple, loadsSettled, tableTextures } from './assets'
 import { cardPose, cardTimes, DRAW, drawProgress, dropHeight, introEnd, sheetOffset, sheetSize, sheetSlots, sheetWindow } from './intro'
 import { CARD_D, CARD_W, HUB_R, pointAlong, type Tableau as Layout, type TrackPlace } from './layout'
@@ -28,6 +25,8 @@ const GROOVE_W = 0.075
 /** Atenuado sin perder lectura: las piezas fuera del corredor quedan a este brillo. */
 const DIM = 0.5
 const MEEPLE_H = 0.42
+/** Velocidad de los cubos sobre las vías, en unidades de mundo por segundo. */
+const CUBE_SPEED = 1.6
 
 export type Phase = 'wait' | 'run' | 'done'
 
@@ -37,23 +36,14 @@ interface Props {
   reducedMotion: boolean
   /** Captura del póster/OG: estado final, sin cursor ni cubos en marcha. */
   still: boolean
+  /** El inicio está en pantalla: fuera de él la mesa no se dibuja. */
+  running: boolean
   onSettled: () => void
 }
 
 /** Acerca v a target con constante de tiempo tau (s); tau 0 = salto. */
 function approach(v: number, target: number, dt: number, tau: number): number {
   return tau <= 0 ? target : v + (target - v) * (1 - Math.exp(-dt / tau))
-}
-
-function litSet(s: StageState): Set<string> {
-  const lit = new Set<string>()
-  if (s.focusedProject) lit.add(s.focusedProject)
-  if (s.hoveredProject) lit.add(s.hoveredProject)
-  if (s.highlightedTech) {
-    const key = techKey(s.highlightedTech)
-    for (const p of content.projects) if (p.stack.some((x) => techKey(x) === key)) lit.add(p.id)
-  }
-  return lit
 }
 
 function canvasTexture(w: number, h: number): THREE.CanvasTexture {
@@ -78,10 +68,11 @@ function cubeDistance(track: TrackPlace, u: number, toHub: boolean): number {
   return toHub ? forward(u) : forward(L + b - u)
 }
 
-export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props) {
+export function Tableau({ layout, tier, reducedMotion, still, running, onSettled }: Props) {
   const { t, locale } = useI18n()
   const invalidate = useThree((s) => s.invalidate)
   const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
   const tex = useMemo(() => tableTextures(), [])
   const projects = content.projects
   const n = projects.length
@@ -324,7 +315,6 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
   const finish = () => {
     phase.current = 'done'
     sceneT.current = Math.max(sceneT.current, END)
-    stage.set({ introDone: true })
   }
 
   useEffect(() => {
@@ -344,15 +334,22 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
     }
   })
 
-  // ── Cursor: levantar cartas en el hero (raycast desde window) ──
+  // al volver al inicio hay que pedir el primer cuadro: en pausa, invalidate() no hace nada
+  useEffect(() => {
+    if (running) invalidate()
+  }, [running, invalidate])
+
+  // ── Cursor: levantar cartas (raycast desde window, el canvas no recibe eventos) ──
   const pointer = useRef({ ndc: new THREE.Vector2(), active: false })
-  const ownHover = useRef<string | null>(null)
+  const hovered = useRef<string | null>(null)
   useEffect(() => {
     if (still || window.matchMedia('(pointer: coarse)').matches) return
     const move = (e: PointerEvent) => {
       const el = e.target as Element | null
       pointer.current.active = e.pointerType === 'mouse' && !el?.closest?.('a, button, input, select, textarea, [role="button"], .linen')
-      pointer.current.ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
+      // el canvas nace en la esquina de la página y se va con el scroll
+      const canvas = gl.domElement
+      pointer.current.ndc.set((e.pageX / canvas.clientWidth) * 2 - 1, -(e.pageY / canvas.clientHeight) * 2 + 1)
     }
     const leave = () => (pointer.current.active = false)
     window.addEventListener('pointermove', move, { passive: true })
@@ -360,9 +357,8 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
     return () => {
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
-      if (ownHover.current) stage.set({ hoveredProject: null })
     }
-  }, [still])
+  }, [still, gl])
 
   // ── Datos por pieza ──
   const index = useMemo(() => new Map(projects.map((p, k) => [p.id, k])), [projects])
@@ -398,8 +394,6 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
     burn: layout.tracks.map(() => 0),
     trackDim: layout.tracks.map(() => 1),
     hubDim: layout.hubs.map(() => 1),
-    litKey: '',
-    lit: new Set<string>(),
   })
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -414,12 +408,14 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 1 / 20)
-    const s = stage.get()
     const a = anim.current
     let busy = false
+    // las sombras solo se recalculan si se movió algo que las proyecta (los cubos no);
+    // el segundo extra cubre lo último en caer y el salto al final con un clic
+    let casting = phase.current !== 'done' || (!reducedMotion && !still && sceneT.current < END + 1)
 
     if (painted.current && settled.current && phase.current === 'wait') {
-      if (reducedMotion || still || s.section !== 'hero' || window.scrollY > window.innerHeight * 0.5) finish()
+      if (reducedMotion || still || window.scrollY > window.innerHeight * 0.5) finish()
       else phase.current = 'run'
     }
     if (phase.current === 'run') {
@@ -434,26 +430,13 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
     const t = phase.current === 'done' ? Math.max(time, END) : phase.current === 'run' ? time : 0
     const ready = painted.current
 
-    // cursor sobre las cartas (solo en el hero, con el tableau ya armado)
-    if (pointer.current.active && s.section === 'hero' && phase.current === 'done') {
+    // cursor sobre las cartas, con el tableau ya armado
+    if (pointer.current.active && phase.current === 'done') {
       raycaster.setFromCamera(pointer.current.ndc, camera)
       const hit = raycaster.intersectObjects(meshes.current.filter(Boolean) as THREE.Mesh[], false)[0]
-      const id = (hit?.object.userData.id as string | undefined) ?? null
-      if (id !== ownHover.current) {
-        ownHover.current = id
-        stage.set({ hoveredProject: id })
-      }
-    } else if (ownHover.current) {
-      ownHover.current = null
-      stage.set({ hoveredProject: null })
-    }
-
-    const key = `${s.focusedProject}|${s.hoveredProject}|${s.highlightedTech}`
-    if (key !== a.litKey) {
-      a.litKey = key
-      a.lit = litSet(s)
-    }
-    const anyLit = a.lit.size > 0
+      hovered.current = (hit?.object.userData.id as string | undefined) ?? null
+    } else hovered.current = null
+    const lit = hovered.current
     const fade = reducedMotion ? 0 : 0.14
 
     // cartas: pose del troquelado + levantar hacia la lámpara + atenuar fuera del corredor
@@ -462,19 +445,17 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
       if (!g) return
       g.visible = ready
       const pose = cardPose(t, k, scene.slots[k], targets[k])
-      const done = phase.current === 'done'
-      const focused = done && s.focusedProject === p.id
-      const hovered = done && s.hoveredProject === p.id
-      const liftTo = focused ? 0.62 : hovered ? 0.16 : 0
-      const tiltTo = focused ? 0.3 : hovered ? 0.08 : 0
+      const liftTo = lit === p.id ? 0.16 : 0
+      const tiltTo = lit === p.id ? 0.08 : 0
       const up = liftTo > a.lift[k]
       a.lift[k] = approach(a.lift[k], liftTo, dt, reducedMotion ? 0 : up ? 0.06 : 0.13)
       a.tilt[k] = approach(a.tilt[k], tiltTo, dt, reducedMotion ? 0 : up ? 0.06 : 0.13)
       g.position.set(pose.x, pose.y + a.lift[k], pose.z)
       g.rotation.set(pose.rx + a.tilt[k], pose.ry, pose.rz)
-      const e = !anyLit || a.lit.has(p.id) ? 1 : DIM
+      const e = !lit || lit === p.id ? 1 : DIM
       a.emph[k] = approach(a.emph[k], e, dt, fade)
-      if (Math.abs(a.lift[k] - liftTo) > 1e-3 || Math.abs(a.emph[k] - e) > 1e-3) busy = true
+      if (Math.abs(a.lift[k] - liftTo) > 1e-3) casting = true
+      if (casting || Math.abs(a.emph[k] - e) > 1e-3) busy = true
       const c = scene.cards[k]
       for (const m of [c.face, c.back, c.edge]) m.color.setScalar(a.emph[k])
       c.band?.forEach((m) => m.color.setScalar(a.emph[k]))
@@ -508,7 +489,7 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
       const start = hubStart[k]
       g.visible = ready && t >= start
       g.position.set(h.x, HUB_H / 2 + dropHeight(t, start, 0.7), h.z)
-      const on = !anyLit || layout.tracks.some((tr) => tr.service === h.id && a.lit.has(tr.project))
+      const on = !lit || layout.tracks.some((tr) => tr.service === h.id && lit === tr.project)
       a.hubDim[k] = approach(a.hubDim[k], on ? 1 : DIM, dt, fade)
       const m = scene.hubs[k]
       m.side.color.set(RESOURCE_COLOR[h.resource]).multiplyScalar(a.hubDim[k])
@@ -524,21 +505,21 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
       const prog = drawProgress(t, trackStart[k])
       mesh.visible = ready && prog > 0
       r.geometry.setDrawRange(0, Math.round(prog * r.steps) * r.perStep)
-      const inCorridor = a.lit.has(tr.project)
+      const inCorridor = lit === tr.project
       a.burn[k] = approach(a.burn[k], inCorridor ? 1 : 0, dt, fade)
-      a.trackDim[k] = approach(a.trackDim[k], !anyLit || inCorridor ? 1 : 0.38, dt, fade)
+      a.trackDim[k] = approach(a.trackDim[k], !lit || inCorridor ? 1 : 0.38, dt, fade)
       r.mat.color.copy(r.base).multiplyScalar(a.trackDim[k] * (1 + 0.25 * a.burn[k]))
       r.mat.emissiveIntensity = 0.85 * a.burn[k]
       if (prog > 0 && prog < 1) busy = true
     })
 
-    // cubos: velocidad constante (DUR.cubeSpeed), frenan solo en los hubs
+    // cubos: velocidad constante (CUBE_SPEED), frenan solo en los hubs
     const mesh = cubes.current
     if (mesh) {
       scene.cubeSpecs.forEach((c, i) => {
         const tr = layout.tracks[c.track]
         const b = Math.min(0.55, tr.length * 0.4)
-        const run = (tr.length + b) / DUR.cubeSpeed
+        const run = (tr.length + b) / CUBE_SPEED
         const cycle = run + 0.7
         const since = time - (trackStart[c.track] + DRAW + 0.1)
         let scale = 0
@@ -546,7 +527,7 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
         if (ready && since >= 0) {
           const local = (since + c.phase * cycle) % cycle
           if (local <= run) {
-            s2 = cubeDistance(tr, local * DUR.cubeSpeed, c.toHub)
+            s2 = cubeDistance(tr, local * CUBE_SPEED, c.toHub)
             scale = Math.min(1, s2 / 0.14)
           }
         }
@@ -563,6 +544,7 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     }
 
+    gl.shadowMap.needsUpdate = casting
     if (busy) invalidate()
   })
 
@@ -640,7 +622,7 @@ export function Tableau({ layout, tier, reducedMotion, still, onSettled }: Props
         />
       ))}
 
-      <instancedMesh ref={cubes} args={[scene.cubeGeo, scene.cubeMat, scene.cubeSpecs.length]} castShadow frustumCulled={false} />
+      <instancedMesh ref={cubes} args={[scene.cubeGeo, scene.cubeMat, scene.cubeSpecs.length]} frustumCulled={false} />
     </group>
   )
 }
