@@ -308,8 +308,8 @@ export const content: Content = {
       ],
       links: { live: 'https://mixed-games-hn.vercel.app' },
       preview: previewFor('mixedgames', {
-        es: 'Grabación de la tienda en producción: el catálogo de juegos de mesa con sus filtros y el detalle de un juego.',
-        en: 'Recording of the live store: the board-game catalog with its filters and a game detail view.',
+        es: 'Grabación de la tienda en producción: la portada, el catálogo filtrado por número de jugadores y los videos para aprender a jugar.',
+        en: 'Recording of the live store: the home banner, the catalog filtered by number of players and the how-to-play videos.',
       }),
     },
     {

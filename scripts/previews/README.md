@@ -33,7 +33,7 @@ Cada script acepta ids sueltos (`node scripts/previews/compose.mjs videos`).
 | id | Tipo | Origen exacto |
 |---|---|---|
 | `banhcafe` | sintético | `pages/banhcafe.html`: flujo abstracto IBM i (AS/400) → .NET Minimal API → Vue. Sin nombre, marca, pantallas ni datos del banco; el registro «0001 / Registro demo» es inventado. |
-| `mixedgames` | real | Grabación de https://mixed-games-hn.vercel.app el 2026-12-05: portada, recomendador y catálogo. |
+| `mixedgames` | real | Grabación de https://mixed-games-hn.vercel.app el 2026-12-29, con el rediseño morado: portada, catálogo filtrado por 6 jugadores y tutoriales. |
 | `aura-espanola` | real | Grabación de https://aura-espanola.vercel.app el 2026-12-05: portada, categorías y más vendidos. |
 | `ortonova` | real en modo demo | El repo `dental-clinic-admin` copiado sin ningún `.env` y compilado: arranca en su modo demo con los datos ficticios sembrados en `src/lib/api.js`. Se sirve desde memoria con intercepción de peticiones y toda otra conexión se bloquea. Vistas: Procedimientos, Inventario y Caja. Va marcado como sintético porque los datos lo son. |
 | `videos` | real | Recortes sin audio de `videos/exports/juegos/cabo-tutorial.mp4` (desde 4 s), `sushi-go-tutorial.mp4` (desde 62 s) y `deep-sea-adventure-tutorial.mp4` (desde 42 s). |

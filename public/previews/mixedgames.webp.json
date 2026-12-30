@@ -1,4 +1,4 @@
 {
-  "prompt": "origin: grabación de la tienda en producción https://mixed-games-hn.vercel.app (portada, recomendador y catálogo; solo scroll y hover, sin formularios, carrito ni pedidos), 2026-12-05, scripts/previews/record-live.mjs",
-  "createdAt": "2026-12-05T22:14:07.914Z"
+  "prompt": "origin: grabación de la tienda en producción https://mixed-games-hn.vercel.app (portada, catálogo filtrado por jugadores y tutoriales; solo scroll, hover y el filtro, sin formularios, carrito ni pedidos), 2026-12-29, scripts/previews/record-live.mjs",
+  "createdAt": "2026-12-30T03:33:13.430Z"
 }

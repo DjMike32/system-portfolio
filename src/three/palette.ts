@@ -53,7 +53,7 @@ export function inkOn(color: string): string {
  */
 export const ART_PALETTE: Record<string, string[]> = {
   banhcafe: ['#0e1a14', '#1f3b2d', '#5fd38d', '#3d6fd9'],
-  mixedgames: ['#0f172a', '#1e293b', '#fbbf24', '#2563eb'],
+  mixedgames: ['#370398', '#4a0fb0', '#ffffff', '#8449f2'],
   'aura-espanola': ['#f6efe6', '#eadbc8', '#a8573f', '#3e2c23'],
   'life-os': ['#0f1115', '#181b22', '#7aa2ff', '#ff9b9b'],
   'job-hunter': ['#0d1117', '#161b22', '#58a6ff', '#3fb950'],

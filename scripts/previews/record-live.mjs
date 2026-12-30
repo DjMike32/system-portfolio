@@ -20,14 +20,23 @@ const TOURS = {
   mixedgames: {
     url: 'https://mixed-games-hn.vercel.app/',
     poster: 0.5,
+    async prepare(page) {
+      // Box art loads lazily and cards fade in on first sight: walk the page once before recording.
+      for (let y = 0; y < 5000; y += 500) {
+        await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y)
+        await page.waitForTimeout(250)
+      }
+      await page.waitForLoadState('networkidle')
+    },
     keys: [
-      { t: 0, y: 0, x: 900, py: 330 },
-      { t: 1.6, y: 0 },
-      { t: 3.6, y: 860, x: 470, py: 650 },
-      { t: 4.6, y: 860 },
-      { t: 6.2, y: 1240, x: 760, py: 420 },
-      { t: 8, x: 1050, py: 420 },
-      { t: RAW, y: 1240 },
+      { t: 0, y: 0, x: 640, py: 640 },
+      { t: 2.4, y: 0, x: 640, py: 640 },
+      { t: 4, y: 600, x: 1097, py: 146 },
+      { t: 4.2, y: 600, x: 1097, py: 146, nav: /^6 jugadores/ },
+      // The pointer ends in the left margin: a hovered tutorial plays in real time and would jump here.
+      { t: 5.8, y: 600, x: 30, py: 600 },
+      { t: 7.6, y: 2490 },
+      { t: RAW, y: 2490 },
     ],
   },
   'aura-espanola': {
